@@ -343,23 +343,8 @@
             </div>
 
             <!-- Tabla Principal -->
-            <div class="print-table-wrapper overflow-x-auto rounded-xl border border-slate-300">
-                <table class="print-table w-full text-left border-collapse min-w-[700px]">
-                    <thead>
-                        <tr class="bg-slate-100 text-slate-800 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-center">
-                            <th class="border-b border-r border-slate-300 px-3 py-3 w-24">N° de Archivador</th>
-                            <th class="border-b border-r border-slate-300 px-3 py-3 w-20">Año</th>
-                            <th class="border-b border-r border-slate-300 px-3 py-3 text-left">Tipo de Documento</th>
-                            <th class="border-b border-r border-slate-300 px-3 py-3 w-40">Correlativo Numérico (001-NN)</th>
-                            <th class="border-b border-r border-slate-300 px-3 py-3 w-40">Fechas Extremas (DD/MM/AA)</th>
-                            <th class="border-b border-r border-slate-300 px-3 py-3 w-24">Folios</th>
-                            <th class="no-print border-b border-slate-300 px-3 py-3 w-28">Acciones</th>
-                        </tr>
-                    </thead>
-                    <tbody id="records-tbody" class="text-sm divide-y divide-slate-200">
-                        <!-- Filas generadas dinámicamente -->
-                    </tbody>
-                </table>
+            <div id="tables-by-year-container" class="space-y-6">
+                <!-- Tablas independientes por año generadas dinámicamente -->
             </div>
 
             <!-- Sección Inferior de Observaciones -->
@@ -533,47 +518,53 @@
 
         function loadData() {
             try {
-                const storedRec = localStorage.getItem(STORAGE_RECORDS_KEY);
-                const storedObs = localStorage.getItem(STORAGE_OBS_KEY);
-                if (storedRec !== null) {
-                    records = JSON.parse(storedRec);
-                    observations = storedObs ? JSON.parse(storedObs) : [];
+                const rawRec = localStorage.getItem(STORAGE_RECORDS_KEY);
+                const rawObs = localStorage.getItem(STORAGE_OBS_KEY);
+                if (rawRec) {
+                    const parsedRec = JSON.parse(rawRec);
+                    records = Array.isArray(parsedRec) ? parsedRec : JSON.parse(JSON.stringify(SAMPLE_RECORDS));
                 } else {
                     records = JSON.parse(JSON.stringify(SAMPLE_RECORDS));
-                    observations = JSON.parse(JSON.stringify(SAMPLE_OBSERVATIONS));
-                    saveData();
                 }
-            } catch (err) {
+                if (rawObs) {
+                    const parsedObs = JSON.parse(rawObs);
+                    observations = Array.isArray(parsedObs) ? parsedObs : JSON.parse(JSON.stringify(SAMPLE_OBSERVATIONS));
+                } else {
+                    observations = JSON.parse(JSON.stringify(SAMPLE_OBSERVATIONS));
+                }
+            } catch (e) {
                 records = JSON.parse(JSON.stringify(SAMPLE_RECORDS));
                 observations = JSON.parse(JSON.stringify(SAMPLE_OBSERVATIONS));
             }
         }
 
-        // Renderizado de la lista temporal de observaciones en el formulario
+        // Renderizado de observaciones temporales en el formulario
         function renderTempObs() {
             const ul = document.getElementById('temp-obs-list');
+            if (!ul) return;
             ul.innerHTML = '';
-            const num = document.getElementById('numArchivador').value.trim() || '??';
-            const anio = document.getElementById('anio').value.trim() || '????';
+            const num = document.getElementById('numArchivador').value.trim() || '?';
+            const anio = document.getElementById('anio').value.trim() || '?';
+
             tempFormObs.forEach((txt, idx) => {
                 const li = document.createElement('li');
-                li.className = 'flex items-center justify-between gap-2 bg-white px-3 py-1.5 rounded-lg border border-blue-200 text-xs text-slate-700';
+                li.className = 'flex items-center justify-between gap-2 bg-white px-3 py-1.5 rounded-lg border border-blue-200 text-xs';
                 li.innerHTML = `
                     <span><strong class="text-junin-900">[Arch. ${escapeHtml(num)} - ${escapeHtml(anio)}]</strong> ${escapeHtml(txt)}</span>
-                    <button type="button" onclick="removeTempObs(${idx})" class="text-red-500 hover:text-red-700 font-bold px-1">×</button>
+                    <button type="button" onclick="removeTempObs(${idx})" class="text-red-500 hover:text-red-700 font-bold px-1.5">&times;</button>
                 `;
                 ul.appendChild(li);
             });
         }
 
-        window.removeTempObs = function(index) {
-            tempFormObs.splice(index, 1);
+        window.removeTempObs = function(idx) {
+            tempFormObs.splice(idx, 1);
             renderTempObs();
         };
 
-        // Renderizado de la Tabla Principal
+        // Renderizado de la Tabla Principal (Tablas independientes separadas por año)
         function renderTable() {
-            const tbody = document.getElementById('records-tbody');
+            const container = document.getElementById('tables-by-year-container');
             const filter = document.getElementById('search-input').value.trim().toLowerCase();
 
             const filtered = records.filter(r => {
@@ -585,66 +576,109 @@
                 );
             });
 
-            tbody.innerHTML = '';
+            container.innerHTML = '';
 
             if (filtered.length === 0) {
-                tbody.innerHTML = `
-                    <tr>
-                        <td colspan="7" class="px-4 py-10 text-center text-slate-400 text-sm">
-                            No hay archivadores registrados${filter ? ' que coincidan con la búsqueda' : ''}. Use el formulario superior para agregar registros.
-                        </td>
-                    </tr>
+                container.innerHTML = `
+                    <div class="print-table-wrapper overflow-x-auto rounded-xl border border-slate-300 px-4 py-10 text-center text-slate-400 text-sm">
+                        No hay archivadores registrados${filter ? ' que coincidan con la búsqueda' : ''}. Use el formulario superior para agregar registros.
+                    </div>
                 `;
             } else {
+                // Agrupar registros por año de forma independiente
+                const groupedByYear = {};
                 filtered.forEach(r => {
-                    const tr = document.createElement('tr');
-                    tr.className = 'hover:bg-slate-50 transition';
+                    const y = (r.anio || 'Sin año').toString().trim();
+                    if (!groupedByYear[y]) groupedByYear[y] = [];
+                    groupedByYear[y].push(r);
+                });
 
-                    const corrText = (r.corrInicio !== '' && r.corrFin !== '' && r.corrFin !== null)
-                        ? `${r.corrInicio} - ${r.corrFin}`
-                        : '';
+                const sortedYears = Object.keys(groupedByYear).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
 
-                    const fInicio = formatDateDisplay(r.fechaInicio);
-                    const fFin = formatDateDisplay(r.fechaFin);
+                sortedYears.forEach(year => {
+                    const yearRecords = groupedByYear[year];
+                    const yearFolios = yearRecords.reduce((acc, r) => acc + (parseInt(r.folios, 10) || 0), 0);
 
-                    tr.innerHTML = `
-                        <td class="border-r border-slate-200 px-3 py-2.5 text-center font-bold text-slate-900">
-                            ${escapeHtml(r.numArchivador)}
-                        </td>
-                        <td class="border-r border-slate-200 px-3 py-2.5 text-center font-medium text-slate-700">
-                            ${escapeHtml(r.anio)}
-                        </td>
-                        <td class="border-r border-slate-200 px-3 py-2.5 text-slate-800">
-                            ${escapeHtml(r.tipoDocumento) || '<span class="text-slate-300 italic no-print">Vacío</span>'}
-                        </td>
-                        <td class="border-r border-slate-200 px-3 py-2.5 text-center font-semibold text-slate-800">
-                            ${escapeHtml(corrText)}
-                        </td>
-                        <td class="border-r border-slate-200 px-3 py-2.5 text-center text-xs leading-tight text-slate-700">
-                            <div>${escapeHtml(fInicio)}</div>
-                            <div class="mt-0.5">${escapeHtml(fFin)}</div>
-                        </td>
-                        <td class="border-r border-slate-200 px-3 py-2.5 text-center font-bold text-junin-900">
-                            ${r.folios !== '' && r.folios !== null ? escapeHtml(r.folios) : ''}
-                        </td>
-                        <td class="no-print px-2 py-2 text-center">
-                            <div class="inline-flex items-center gap-1">
-                                <button onclick="editRecord('${r.id}')" title="Editar"
-                                    class="p-1.5 rounded-lg text-junin-800 hover:bg-junin-100 transition">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
-                                    </svg>
-                                </button>
-                                <button onclick="deleteRecord('${r.id}')" title="Eliminar"
-                                    class="p-1.5 rounded-lg text-red-600 hover:bg-red-50 transition">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                                    </svg>
-                                </button>
-                            </div>
-                        </td>
+                    const rowsHtml = yearRecords.map(r => {
+                        const corrText = (r.corrInicio !== '' && r.corrFin !== '' && r.corrFin !== null)
+                            ? `${r.corrInicio} - ${r.corrFin}`
+                            : '';
+
+                        const fInicio = formatDateDisplay(r.fechaInicio);
+                        const fFin = formatDateDisplay(r.fechaFin);
+
+                        return `
+                            <tr class="hover:bg-slate-50 transition">
+                                <td class="border-r border-slate-200 px-3 py-2.5 text-center font-bold text-slate-900">
+                                    ${escapeHtml(r.numArchivador)}
+                                </td>
+                                <td class="border-r border-slate-200 px-3 py-2.5 text-center font-medium text-slate-700">
+                                    ${escapeHtml(r.anio)}
+                                </td>
+                                <td class="border-r border-slate-200 px-3 py-2.5 text-slate-800">
+                                    ${escapeHtml(r.tipoDocumento) || '<span class="text-slate-300 italic no-print">Vacío</span>'}
+                                </td>
+                                <td class="border-r border-slate-200 px-3 py-2.5 text-center font-semibold text-slate-800">
+                                    ${escapeHtml(corrText)}
+                                </td>
+                                <td class="border-r border-slate-200 px-3 py-2.5 text-center text-xs leading-tight text-slate-700">
+                                    <div>${escapeHtml(fInicio)}</div>
+                                    <div class="mt-0.5">${escapeHtml(fFin)}</div>
+                                </td>
+                                <td class="border-r border-slate-200 px-3 py-2.5 text-center font-bold text-junin-900">
+                                    ${r.folios !== '' && r.folios !== null ? escapeHtml(r.folios) : ''}
+                                </td>
+                                <td class="no-print px-2 py-2 text-center">
+                                    <div class="inline-flex items-center gap-1">
+                                        <button onclick="editRecord('${r.id}')" title="Editar"
+                                            class="p-1.5 rounded-lg text-junin-800 hover:bg-junin-100 transition">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                                            </svg>
+                                        </button>
+                                        <button onclick="deleteRecord('${r.id}')" title="Eliminar"
+                                            class="p-1.5 rounded-lg text-red-600 hover:bg-red-50 transition">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        `;
+                    }).join('');
+
+                    const block = document.createElement('div');
+                    block.className = 'space-y-2';
+                    block.innerHTML = `
+                        <div class="flex items-center justify-between px-1">
+                            <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-junin-900">
+                                Año ${escapeHtml(year)}
+                            </h3>
+                            <span class="text-[11px] font-medium text-slate-500">
+                                ${yearRecords.length} registro(s) | ${yearFolios} folio(s)
+                            </span>
+                        </div>
+                        <div class="print-table-wrapper overflow-x-auto rounded-xl border border-slate-300">
+                            <table class="print-table w-full text-left border-collapse min-w-[700px]">
+                                <thead>
+                                    <tr class="bg-slate-100 text-slate-800 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-center">
+                                        <th class="border-b border-r border-slate-300 px-3 py-3 w-24">N° de Archivador</th>
+                                        <th class="border-b border-r border-slate-300 px-3 py-3 w-20">Año</th>
+                                        <th class="border-b border-r border-slate-300 px-3 py-3 text-left">Tipo de Documento</th>
+                                        <th class="border-b border-r border-slate-300 px-3 py-3 w-40">Correlativo Numérico (001-NN)</th>
+                                        <th class="border-b border-r border-slate-300 px-3 py-3 w-40">Fechas Extremas (DD/MM/AA)</th>
+                                        <th class="border-b border-r border-slate-300 px-3 py-3 w-24">Folios</th>
+                                        <th class="no-print border-b border-slate-300 px-3 py-3 w-28">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="text-sm divide-y divide-slate-200">
+                                    ${rowsHtml}
+                                </tbody>
+                            </table>
+                        </div>
                     `;
-                    tbody.appendChild(tr);
+                    container.appendChild(block);
                 });
             }
 
@@ -796,21 +830,52 @@
 
         // Construye el HTML en formato Horizontal A4 (297mm x 210mm) compacto para una sola hoja
         function buildHorizontalSheetHTML() {
-            const rowsHtml = records.map(r => {
-                const corrText = (r.corrInicio !== '' && r.corrFin !== '' && r.corrFin !== null)
-                    ? `${r.corrInicio} - ${r.corrFin}`
-                    : '';
-                const fInicio = formatDateDisplay(r.fechaInicio);
-                const fFin = formatDateDisplay(r.fechaFin);
+            const groupedByYear = {};
+            records.forEach(r => {
+                const y = (r.anio || 'Sin año').toString().trim();
+                if (!groupedByYear[y]) groupedByYear[y] = [];
+                groupedByYear[y].push(r);
+            });
+            const sortedYears = Object.keys(groupedByYear).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+
+            const tablesHtml = sortedYears.map(year => {
+                const rowsHtml = groupedByYear[year].map(r => {
+                    const corrText = (r.corrInicio !== '' && r.corrFin !== '' && r.corrFin !== null)
+                        ? `${r.corrInicio} - ${r.corrFin}`
+                        : '';
+                    const fInicio = formatDateDisplay(r.fechaInicio);
+                    const fFin = formatDateDisplay(r.fechaFin);
+                    return `
+                        <tr>
+                            <td style="text-align:center;font-weight:700;">${escapeHtml(r.numArchivador)}</td>
+                            <td style="text-align:center;">${escapeHtml(r.anio)}</td>
+                            <td>${escapeHtml(r.tipoDocumento)}</td>
+                            <td style="text-align:center;font-weight:600;">${escapeHtml(corrText)}</td>
+                            <td style="text-align:center;line-height:1.2;">${escapeHtml(fInicio)}<br>${escapeHtml(fFin)}</td>
+                            <td style="text-align:center;font-weight:700;">${r.folios !== '' && r.folios !== null ? escapeHtml(r.folios) : ''}</td>
+                        </tr>
+                    `;
+                }).join('');
+
                 return `
-                    <tr>
-                        <td style="text-align:center;font-weight:700;">${escapeHtml(r.numArchivador)}</td>
-                        <td style="text-align:center;">${escapeHtml(r.anio)}</td>
-                        <td>${escapeHtml(r.tipoDocumento)}</td>
-                        <td style="text-align:center;font-weight:600;">${escapeHtml(corrText)}</td>
-                        <td style="text-align:center;line-height:1.2;">${escapeHtml(fInicio)}<br>${escapeHtml(fFin)}</td>
-                        <td style="text-align:center;font-weight:700;">${r.folios !== '' && r.folios !== null ? escapeHtml(r.folios) : ''}</td>
-                    </tr>
+                    <div style="margin-bottom:10px;page-break-inside:avoid;">
+                        <div style="font-size:10px;font-weight:800;color:#083a63;margin-bottom:3px;text-transform:uppercase;">Año ${escapeHtml(year)}</div>
+                        <table style="width:100%;border-collapse:collapse;font-size:9.5px;table-layout:fixed;page-break-inside:avoid;">
+                            <thead>
+                                <tr style="background:#e2e8f0;">
+                                    <th style="border:1px solid #1e293b;padding:4px 4px;width:11%;text-align:center;">N° DE ARCHIVADOR</th>
+                                    <th style="border:1px solid #1e293b;padding:4px 4px;width:8%;text-align:center;">AÑO</th>
+                                    <th style="border:1px solid #1e293b;padding:4px 6px;width:39%;text-align:left;">TIPO DE DOCUMENTO</th>
+                                    <th style="border:1px solid #1e293b;padding:4px 4px;width:17%;text-align:center;">CORRELATIVO NUMÉRICO (001-NN)</th>
+                                    <th style="border:1px solid #1e293b;padding:4px 4px;width:16%;text-align:center;">FECHAS EXTREMAS (DD/MM/AA)</th>
+                                    <th style="border:1px solid #1e293b;padding:4px 4px;width:9%;text-align:center;">FOLIOS</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${rowsHtml}
+                            </tbody>
+                        </table>
+                    </div>
                 `;
             }).join('');
 
@@ -829,21 +894,7 @@
                             Fecha: ${new Date().toLocaleDateString('es-PE')}
                         </div>
                     </div>
-                    <table style="width:100%;border-collapse:collapse;font-size:9.5px;table-layout:fixed;page-break-inside:avoid;">
-                        <thead>
-                            <tr style="background:#e2e8f0;">
-                                <th style="border:1px solid #1e293b;padding:4px 4px;width:11%;text-align:center;">N° DE ARCHIVADOR</th>
-                                <th style="border:1px solid #1e293b;padding:4px 4px;width:8%;text-align:center;">AÑO</th>
-                                <th style="border:1px solid #1e293b;padding:4px 6px;width:39%;text-align:left;">TIPO DE DOCUMENTO</th>
-                                <th style="border:1px solid #1e293b;padding:4px 4px;width:17%;text-align:center;">CORRELATIVO NUMÉRICO (001-NN)</th>
-                                <th style="border:1px solid #1e293b;padding:4px 4px;width:16%;text-align:center;">FECHAS EXTREMAS (DD/MM/AA)</th>
-                                <th style="border:1px solid #1e293b;padding:4px 4px;width:9%;text-align:center;">FOLIOS</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            ${rowsHtml}
-                        </tbody>
-                    </table>
+                    ${tablesHtml}
                     <div style="margin-top:10px;border:1px solid #1e293b;padding:7px 10px;border-radius:4px;page-break-inside:avoid;">
                         <div style="font-size:10px;font-weight:800;margin-bottom:4px;text-transform:uppercase;border-bottom:1px solid #cbd5e1;padding-bottom:2px;">OBSERVACIONES:</div>
                         <ul style="margin:0;padding-left:14px;font-size:9.5px;line-height:1.3;">
