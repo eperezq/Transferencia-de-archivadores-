@@ -599,6 +599,18 @@
                         </div>
                     `;
                     container.appendChild(block);
+                });
+            }
+
+            // Actualizar contadores generales
+            const totalFolios = records.reduce((acc, r) => acc + (parseInt(r.folios, 10) || 0), 0);
+            const totalRecEl = document.getElementById('total-records-count');
+            const totalFoliosEl = document.getElementById('total-folios-count');
+            const totalObsEl = document.getElementById('total-obs-count');
+            if (totalRecEl) totalRecEl.textContent = records.length;
+            if (totalFoliosEl) totalFoliosEl.textContent = totalFolios;
+            if (totalObsEl) totalObsEl.textContent = observations.length;
+
             // Actualizar selector rápido de observaciones (ordenado por año y N° de archivador)
             const select = document.getElementById('quick-obs-record');
             const prevVal = select.value;
@@ -1192,3 +1204,4 @@ ${buildHorizontalSheetHTML()}
     </script>
 </body>
 </html>
+```
