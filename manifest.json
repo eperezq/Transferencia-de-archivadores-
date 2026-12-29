@@ -1,1 +1,25 @@
 
+{
+"name": "Registro de Transferencia de Archivadores - GRJ",
+"short_name": "Archivadores GRJ",
+"description": "Aplicación offline para el registro de transferencia de archivadores del Gobierno Regional de Junín.",
+"start_url": "./index.html",
+"display": "standalone",
+"orientation": "any",
+"background_color": "#0f2557",
+"theme_color": "#0f2557",
+"icons": [
+{
+"src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%230f2557'/%3E%3Cpath d='M48 64h96v14H48zm0 24h96v56a12 12 0 01-12 12H60a12 12 0 01-12-12V88zm30 22h36' stroke='%23ffffff' stroke-width='10' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E",
+"sizes": "192x192",
+"type": "image/svg+xml",
+"purpose": "any maskable"
+},
+{
+"src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%230f2557'/%3E%3Cpath d='M128 170h256v38H128zm0 64h256v150a32 32 0 01-32 32H160a32 32 0 01-32-32V234zm80 58h96' stroke='%23ffffff' stroke-width='26' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E",
+"sizes": "512x512",
+"type": "image/svg+xml",
+"purpose": "any maskable"
+}
+]
+}
