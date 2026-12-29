@@ -11,6 +11,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Librerías para generar PDF real en formato Horizontal A4 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
     <script>
         tailwind.config = {
             theme: {
@@ -907,13 +910,24 @@
             }
         }
 
-        // Compartir la tabla formateada por WhatsApp
-        function shareViaWhatsApp() {
+        // Generar y compartir la tabla en formato PDF (Horizontal A4) por WhatsApp
+        async function shareViaWhatsApp() {
             if (records.length === 0) {
                 showToast('No hay registros para compartir.', 'error');
                 return;
             }
 
+            if (!window.jspdf || !window.jspdf.jsPDF) {
+                showToast('No se pudo cargar el generador de PDF (requiere internet).', 'error');
+                return;
+            }
+
+            showToast('Generando PDF horizontal...', 'info');
+
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+
+            // Agrupar registros y observaciones por año
             const groupedByYear = {};
             records.forEach(r => {
                 const y = (r.anio || 'Sin año').toString().trim();
@@ -931,41 +945,162 @@
             const allYears = Array.from(new Set([...Object.keys(groupedByYear), ...Object.keys(obsByYear)]))
                 .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
 
-            const lines = [];
-            lines.push('*GOBIERNO REGIONAL DE JUNÍN*');
-            lines.push('*REGISTRO DE TRANSFERENCIA DE ARCHIVADORES*');
-            lines.push(`Fecha: ${new Date().toLocaleDateString('es-PE')}`);
-            lines.push('');
+            const fechaHoy = new Date().toLocaleDateString('es-PE');
 
-            allYears.forEach(year => {
+            // Encabezado institucional del PDF
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(9);
+            doc.setTextColor(11, 74, 125);
+            doc.text('GOBIERNO REGIONAL DE JUNÍN', 14, 12);
+
+            doc.setFontSize(13);
+            doc.setTextColor(15, 23, 42);
+            doc.text('REGISTRO DE TRANSFERENCIA DE ARCHIVADORES', 14, 18);
+
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(9);
+            doc.setTextColor(71, 85, 105);
+            doc.text(`Fecha: ${fechaHoy}`, 283, 18, { align: 'right' });
+
+            doc.setDrawColor(8, 58, 99);
+            doc.setLineWidth(0.6);
+            doc.line(14, 21, 283, 21);
+
+            let currentY = 27;
+
+            allYears.forEach((year, idx) => {
                 const yearRecords = groupedByYear[year] || [];
                 const yearObs = obsByYear[year] || [];
                 const yearFolios = yearRecords.reduce((acc, r) => acc + (parseInt(r.folios, 10) || 0), 0);
 
-                lines.push(`*--- AÑO ${year} (${yearRecords.length} reg. | ${yearFolios} folios) ---*`);
-                yearRecords.forEach(r => {
-                    const doc = r.tipoDocumento ? r.tipoDocumento : '(Vacío)';
-                    const corr = (r.corrInicio !== '' && r.corrFin !== '' && r.corrFin !== null) ? `${r.corrInicio}-${r.corrFin}` : '-';
-                    const fIni = formatDateDisplay(r.fechaInicio);
+                if (idx > 0 && currentY > 155) {
+                    doc.addPage('a4', 'landscape');
+                    currentY = 16;
+                }
+
+                // Título del año
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(10);
+                doc.setTextColor(8, 58, 99);
+                doc.text(`AÑO ${year}  (${yearRecords.length} registro(s) | ${yearFolios} folio(s))`, 14, currentY);
+                currentY += 3;
+
+                const bodyRows = yearRecords.map(r => {
+                    const corrText = (r.corrInicio !== '' && r.corrFin !== '' && r.corrFin !== null)
+                        ? `${r.corrInicio} - ${r.corrFin}`
+                        : '';
+                    const fInicio = formatDateDisplay(r.fechaInicio);
                     const fFin = formatDateDisplay(r.fechaFin);
-                    const fechas = (fIni || fFin) ? `${fIni} al ${fFin}` : '-';
-                    const fol = (r.folios !== '' && r.folios !== null) ? `${r.folios} fol.` : '-';
-                    lines.push(`• *Arch. ${r.numArchivador}*: ${doc} | Rango: ${corr} | Fechas: ${fechas} | ${fol}`);
+                    const fechas = [fInicio, fFin].filter(Boolean).join('\n');
+                    return [
+                        String(r.numArchivador || ''),
+                        String(r.anio || ''),
+                        String(r.tipoDocumento || ''),
+                        corrText,
+                        fechas,
+                        r.folios !== '' && r.folios !== null ? String(r.folios) : ''
+                    ];
                 });
 
-                if (yearObs.length > 0) {
-                    lines.push(`*Observaciones ${year}:*`);
-                    yearObs.forEach(o => {
-                        lines.push(`  - [Arch. ${o.numArchivador}] ${o.texto}`);
-                    });
+                doc.autoTable({
+                    startY: currentY,
+                    head: [[
+                        'N° DE\nARCHIVADOR',
+                        'AÑO',
+                        'TIPO DE DOCUMENTO',
+                        'CORRELATIVO\nNUMÉRICO (001-NN)',
+                        'FECHAS EXTREMAS\n(DD/MM/AA)',
+                        'FOLIOS'
+                    ]],
+                    body: bodyRows.length > 0 ? bodyRows : [['-', '-', 'Sin archivadores registrados.', '-', '-', '-']],
+                    theme: 'grid',
+                    margin: { left: 14, right: 14 },
+                    headStyles: {
+                        fillColor: [226, 232, 240],
+                        textColor: [15, 23, 42],
+                        fontStyle: 'bold',
+                        fontSize: 8,
+                        halign: 'center',
+                        valign: 'middle',
+                        lineColor: [30, 41, 59],
+                        lineWidth: 0.25
+                    },
+                    bodyStyles: {
+                        fontSize: 8.5,
+                        textColor: [15, 23, 42],
+                        valign: 'middle',
+                        lineColor: [30, 41, 59],
+                        lineWidth: 0.25
+                    },
+                    columnStyles: {
+                        0: { halign: 'center', fontStyle: 'bold', cellWidth: 28 },
+                        1: { halign: 'center', cellWidth: 16 },
+                        2: { halign: 'left', cellWidth: 120 },
+                        3: { halign: 'center', fontStyle: 'bold', cellWidth: 42 },
+                        4: { halign: 'center', cellWidth: 40 },
+                        5: { halign: 'center', fontStyle: 'bold', cellWidth: 23 }
+                    }
+                });
+
+                currentY = doc.lastAutoTable.finalY + 4;
+
+                // Bloque de observaciones del año
+                const obsLines = yearObs.length > 0
+                    ? yearObs.map(o => `• [Arch. ${o.numArchivador} - ${o.anio}] ${o.texto}`)
+                    : ['Sin observaciones registradas para este año.'];
+
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(8);
+                const wrappedObs = obsLines.flatMap(line => doc.splitTextToSize(line, 261));
+                const boxHeight = Math.max(10, 7 + wrappedObs.length * 4);
+
+                if (currentY + boxHeight > 198) {
+                    doc.addPage('a4', 'landscape');
+                    currentY = 16;
                 }
-                lines.push('');
+
+                doc.setDrawColor(30, 41, 59);
+                doc.setLineWidth(0.25);
+                doc.rect(14, currentY, 269, boxHeight);
+
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(8);
+                doc.setTextColor(15, 23, 42);
+                doc.text(`OBSERVACIONES — AÑO ${year}:`, 17, currentY + 4.5);
+
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(7.8);
+                let obsY = currentY + 8.5;
+                wrappedObs.forEach(line => {
+                    doc.text(line, 17, obsY);
+                    obsY += 3.8;
+                });
+
+                currentY += boxHeight + 8;
             });
 
-            const message = lines.join('\n');
-            const waUrl = `https://wa.me/?text=${encodeURIComponent(message)}`;
-            window.open(waUrl, '_blank', 'noopener,noreferrer');
-            showToast('Abriendo WhatsApp para compartir la tabla...');
+            const fileName = `Transferencia_Archivadores_${new Date().toISOString().slice(0, 10)}.pdf`;
+            const pdfBlob = doc.output('blob');
+            const pdfFile = new File([pdfBlob], fileName, { type: 'application/pdf' });
+
+            // En Android / móviles modernos: abre el menú nativo para enviar el PDF directo a WhatsApp
+            if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+                try {
+                    await navigator.share({
+                        title: 'Registro de Transferencia de Archivadores',
+                        text: 'Adjunto el Registro de Transferencia de Archivadores en formato PDF.',
+                        files: [pdfFile]
+                    });
+                    showToast('PDF compartido correctamente.');
+                    return;
+                } catch (err) {
+                    if (err && err.name === 'AbortError') return;
+                }
+            }
+
+            // Respaldo: descargar el PDF automáticamente si el navegador no soporta compartir archivos
+            doc.save(fileName);
+            showToast('PDF descargado. Adjúntelo en WhatsApp desde su carpeta de Descargas.', 'info');
         }
 
         // Construye el HTML en formato Horizontal A4 (297mm x 210mm) compacto para una sola hoja
@@ -1360,3 +1495,4 @@ ${buildHorizontalSheetHTML()}
     </script>
 </body>
 </html>
+```
