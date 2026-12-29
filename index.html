@@ -132,6 +132,48 @@
         </div>
     </div>
 
+    <!-- Modal para Editar Observación -->
+    <div id="edit-obs-modal" class="no-print fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 border border-slate-200 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="text-lg font-bold text-slate-900">Editar Observación</h3>
+                <button type="button" id="edit-obs-close-btn" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition" title="Cerrar">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+            <form id="edit-obs-form" class="space-y-4">
+                <input type="hidden" id="edit-obs-id" value="">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="edit-obs-num" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1">N° Archivador</label>
+                        <input type="text" id="edit-obs-num" required
+                            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-junin-700 outline-none">
+                    </div>
+                    <div>
+                        <label for="edit-obs-anio" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1">Año</label>
+                        <input type="number" id="edit-obs-anio" required min="1990" max="2100"
+                            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-junin-700 outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label for="edit-obs-texto" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1">Texto de la observación</label>
+                    <textarea id="edit-obs-texto" rows="3" required
+                        class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-junin-700 outline-none resize-y"></textarea>
+                </div>
+                <div class="flex justify-end gap-3 pt-2">
+                    <button type="button" id="edit-obs-cancel-btn" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-medium text-sm hover:bg-slate-50 transition">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-junin-800 hover:bg-junin-900 text-white font-semibold text-sm transition">
+                        Guardar Cambios
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- Encabezado Institucional -->
     <header class="bg-gradient-to-r from-junin-900 via-junin-800 to-junin-700 text-white shadow-md border-b-4 border-emerald-500">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5 flex flex-col sm:flex-row items-center justify-between gap-4">
@@ -331,7 +373,7 @@
                     <input type="text" id="search-input" placeholder="Buscar documento, N° o año..."
                         class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-junin-700 outline-none">
                     <button id="btn-restore-samples" class="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-semibold transition">
-                        Restablecer Ejemplos (2025)
+                        Restablecer Ejemplos (2025-2026)
                     </button>
                     <button id="btn-clear-all" class="px-3 py-1.5 rounded-lg border border-red-200 text-red-700 hover:bg-red-50 text-xs font-semibold transition">
                         Limpiar Todo
@@ -412,21 +454,56 @@
     </footer>
 
     <script>
-        const STORAGE_RECORDS_KEY = 'grj_transferencia_records_v1';
-        const STORAGE_OBS_KEY = 'grj_transferencia_obs_v1';
+        const STORAGE_RECORDS_KEY = 'grj_transferencia_records_v3';
+        const STORAGE_OBS_KEY = 'grj_transferencia_obs_v3';
 
         const SAMPLE_RECORDS = [
-            { id: 'rec_1', numArchivador: '01', anio: '2025', tipoDocumento: 'Emitido Reporte', corrInicio: 1, corrFin: 566, fechaInicio: '17/07/25', fechaFin: '13/10/25', folios: 566 },
-            { id: 'rec_2', numArchivador: '02', anio: '2025', tipoDocumento: 'Emitido Reporte Informe', corrInicio: 1, corrFin: 444, fechaInicio: '23/10/25', fechaFin: '31/12/25', folios: 444 },
-            { id: 'rec_3', numArchivador: '03', anio: '2025', tipoDocumento: 'Memorando Interno múltiple', corrInicio: 1, corrFin: 352, fechaInicio: '25/04/25', fechaFin: '14/11/25', folios: 352 },
-            { id: 'rec_4', numArchivador: '04', anio: '2025', tipoDocumento: 'Emitido Proveído / Oficio', corrInicio: 1, corrFin: 120, fechaInicio: '05/01/25', fechaFin: '20/06/25', folios: 120 },
-            { id: 'rec_5', numArchivador: '05', anio: '2025', tipoDocumento: 'Manifiesto de Pasajero y Hoja de Ruta', corrInicio: 1, corrFin: 220, fechaInicio: '14/04/25', fechaFin: '31/12/25', folios: 220 },
-            { id: 'rec_6', numArchivador: '06', anio: '2025', tipoDocumento: 'Documento Interno UCA, UO, UIO, UL', corrInicio: 1, corrFin: 102, fechaInicio: '26/02/24', fechaFin: '24/07/25', folios: 102 }
+            // Año 2025
+            { id: 'rec_2025_1', numArchivador: '01', anio: '2025', tipoDocumento: 'Emitido Reporte', corrInicio: 1, corrFin: 566, fechaInicio: '17/07/25', fechaFin: '13/10/25', folios: 566 },
+            { id: 'rec_2025_2', numArchivador: '02', anio: '2025', tipoDocumento: 'Emitido Reporte Informe', corrInicio: 1, corrFin: 444, fechaInicio: '23/10/25', fechaFin: '31/12/25', folios: 444 },
+            { id: 'rec_2025_3', numArchivador: '03', anio: '2025', tipoDocumento: 'Memorando Interno múltiple', corrInicio: 1, corrFin: 352, fechaInicio: '25/04/25', fechaFin: '14/11/25', folios: 352 },
+            { id: 'rec_2025_4', numArchivador: '04', anio: '2025', tipoDocumento: '', corrInicio: '', corrFin: '', fechaInicio: '', fechaFin: '', folios: '' },
+            { id: 'rec_2025_5', numArchivador: '05', anio: '2025', tipoDocumento: 'Manifiesto de Pasajero y hoja de Ruta', corrInicio: 1, corrFin: 220, fechaInicio: '14/04/25', fechaFin: '31/12/25', folios: 220 },
+            { id: 'rec_2025_6', numArchivador: '06', anio: '2025', tipoDocumento: 'Documento Interno UCA, UO, UIO, UL', corrInicio: 1, corrFin: 102, fechaInicio: '26/02/24', fechaFin: '24/07/25', folios: 102 },
+            { id: 'rec_2025_7', numArchivador: '07', anio: '2025', tipoDocumento: 'Documento Recibido memorando, multiple', corrInicio: 1, corrFin: 465, fechaInicio: '22/11/24', fechaFin: '31/12/25', folios: 465 },
+            // Año 2026
+            { id: 'rec_2026_1a', numArchivador: '01-I', anio: '2026', tipoDocumento: 'Reportes', corrInicio: 1, corrFin: 549, fechaInicio: '19/02/26', fechaFin: '15/05/26', folios: 549 },
+            { id: 'rec_2026_1b', numArchivador: '01-II', anio: '2026', tipoDocumento: 'Reportes', corrInicio: 1, corrFin: 564, fechaInicio: '19/05/26', fechaFin: '01/10/26', folios: 564 },
+            { id: 'rec_2026_2', numArchivador: '02', anio: '2026', tipoDocumento: 'Internos, M. Interno, memorando, rol de Turno', corrInicio: 1, corrFin: 170, fechaInicio: '05/01/26', fechaFin: '11/02/26', folios: 170 },
+            { id: 'rec_2026_3', numArchivador: '03', anio: '2026', tipoDocumento: 'Memorando multipl.', corrInicio: 1, corrFin: 256, fechaInicio: '05/01/26', fechaFin: '18/03/26', folios: 256 },
+            { id: 'rec_2026_4', numArchivador: '04', anio: '2026', tipoDocumento: 'D. Internos: UCA, UO, UIB, UIE, UII, USO, Reportes Recibidos', corrInicio: 1, corrFin: 116, fechaInicio: '08/01/26', fechaFin: '14/05/26', folios: 116 },
+            { id: 'rec_2026_5', numArchivador: '05', anio: '2026', tipoDocumento: 'Recibido Reporte informe, Resoluciones', corrInicio: 1, corrFin: 260, fechaInicio: '03/12/25', fechaFin: '15/05/26', folios: 260 },
+            { id: 'rec_2026_6', numArchivador: '06', anio: '2026', tipoDocumento: 'Documentos Emitidos manifiestos', corrInicio: 1, corrFin: 239, fechaInicio: '02/01/26', fechaFin: '08/04/26', folios: 239 }
         ];
 
         const SAMPLE_OBSERVATIONS = [
-            { id: 'obs_1', numArchivador: '01', anio: '2025', texto: 'Faltan folios 257-258-259-261. Documento repetido: 304.' },
-            { id: 'obs_2', numArchivador: '03', anio: '2025', texto: 'Faltan folios 99-100-101-102-103-104-105. Del bloque 209-352 falta el folio 350.' }
+            // Año 2025
+            { id: 'obs_1', numArchivador: '01', anio: '2025', texto: 'Rosado: Faltan 257-258-259-261. Documento Repetido: 304.' },
+            { id: 'obs_2', numArchivador: '03', anio: '2025', texto: 'Faltan 99-100-101-102-103-104-105.' },
+            { id: 'obs_3', numArchivador: '01', anio: '2025', texto: 'Amarillo: Repetido: 86.' },
+            { id: 'obs_4', numArchivador: '03', anio: '2025', texto: 'Amarillo: Hay dos bloques, inicia del 1-218, el folio 61 se duplica, falta el folio 139. Del bloque 209-352 falta el folio 350.' },
+            { id: 'obs_5', numArchivador: '07', anio: '2025', texto: 'Hoja no escrita entre folio 171-170.' },
+            { id: 'obs_6', numArchivador: '07', anio: '2025', texto: '30 hojas foliado entre 425 y 426.' },
+            { id: 'obs_7', numArchivador: '07', anio: '2025', texto: '5 hojas foliado entre 426 y 427.' },
+            { id: 'obs_8', numArchivador: '07', anio: '2025', texto: '6 hojas incluidos entre 430 y 429.' },
+            { id: 'obs_9', numArchivador: '07', anio: '2025', texto: '6 hojas incluidos entre 437 y 438.' },
+            { id: 'obs_10', numArchivador: '07', anio: '2025', texto: '2 hojas incluidos entre 439 y 440.' },
+            // Año 2026
+            { id: 'obs_2026_1', numArchivador: '02', anio: '2026', texto: 'Hoja no foleada número 87 (Falta folear).' },
+            { id: 'obs_2026_2', numArchivador: '03', anio: '2026', texto: '3 hojas entre 87-88.' },
+            { id: 'obs_2026_3', numArchivador: '03', anio: '2026', texto: '2 hojas entre 98-99.' },
+            { id: 'obs_2026_4', numArchivador: '03', anio: '2026', texto: '6 hojas entre 102-103.' },
+            { id: 'obs_2026_5', numArchivador: '03', anio: '2026', texto: '33 hojas entre 199-200.' },
+            { id: 'obs_2026_6', numArchivador: '03', anio: '2026', texto: '248 y 249 hay una hoja sin folear.' },
+            { id: 'obs_2026_7', numArchivador: '04', anio: '2026', texto: 'Documentos faltantes: 61-62 y 77-78.' },
+            { id: 'obs_2026_8', numArchivador: '04', anio: '2026', texto: 'Documentos no correlativos: Reporte N° 093-2026, Informe Técnico N° 036-2026 (05 folios extra), Reporte N° 017-2026.' },
+            { id: 'obs_2026_9', numArchivador: '04', anio: '2026', texto: 'INFORME N° 011-2026. Documento extra (05 folios).' },
+            { id: 'obs_2026_10', numArchivador: '05', anio: '2026', texto: 'Del folio 23 al 84 faltan folios correspondientes.' },
+            { id: 'obs_2026_11', numArchivador: '05', anio: '2026', texto: 'Del 103 al 104: 7 hojas incluidas.' },
+            { id: 'obs_2026_12', numArchivador: '05', anio: '2026', texto: 'Del 168-169: 4 hojas incluidas.' },
+            { id: 'obs_2026_13', numArchivador: '05', anio: '2026', texto: 'Del 201-202: hay 17 hojas incluidas.' },
+            { id: 'obs_2026_14', numArchivador: '05', anio: '2026', texto: 'Del 211-213: falta folear el 212.' },
+            { id: 'obs_2026_15', numArchivador: '05', anio: '2026', texto: 'Faltan folios 247-248-249.' }
         ];
 
         let records = [];
@@ -545,12 +622,20 @@
                                     <span class="font-bold text-junin-900">[Arch. ${escapeHtml(obs.numArchivador)} - ${escapeHtml(obs.anio)}]</span>
                                     <span class="text-slate-800 ml-1">${escapeHtml(obs.texto)}</span>
                                 </div>
-                                <button type="button" onclick="deleteObservation('${obs.id}')" title="Eliminar observación"
-                                    class="no-print text-red-400 hover:text-red-600 p-1 rounded transition shrink-0">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
-                                    </svg>
-                                </button>
+                                <div class="no-print inline-flex items-center gap-0.5 shrink-0">
+                                    <button type="button" onclick="editObservation('${obs.id}')" title="Editar observación"
+                                        class="text-junin-700 hover:text-junin-900 hover:bg-junin-50 p-1 rounded transition">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                                        </svg>
+                                    </button>
+                                    <button type="button" onclick="deleteObservation('${obs.id}')" title="Eliminar observación"
+                                        class="text-red-400 hover:text-red-600 hover:bg-red-50 p-1 rounded transition">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                                        </svg>
+                                    </button>
+                                </div>
                             </li>
                         `).join('')
                         : `<li class="text-slate-400 italic text-xs">Sin observaciones registradas para el año ${escapeHtml(year)}.</li>`;
@@ -584,7 +669,7 @@
                                 </tbody>
                             </table>
                         </div>
-                        <div class="obs-section bg-slate-50 rounded-xl border border-slate-300 p-3.5 sm:p-4 space-y-2">
+                        <div class="obs-section bg-slate-50 rounded-xl border border-slate-300 p-3.5 sm:p-4 space-y-2" id="obs-section-${escapeHtml(year)}">
                             <div class="flex items-center justify-between border-b border-slate-200 pb-1.5">
                                 <h4 class="text-xs font-extrabold uppercase tracking-wide text-slate-900">
                                     OBSERVACIONES — AÑO ${escapeHtml(year)}:
@@ -787,6 +872,25 @@
             renderObservations();
             showToast('Observación eliminada', 'info');
         };
+
+        window.editObservation = function(id) {
+            const obs = observations.find(o => o.id === id);
+            if (!obs) return;
+            document.getElementById('edit-obs-id').value = obs.id;
+            document.getElementById('edit-obs-num').value = obs.numArchivador || '';
+            document.getElementById('edit-obs-anio').value = obs.anio || '';
+            document.getElementById('edit-obs-texto').value = obs.texto || '';
+            const modal = document.getElementById('edit-obs-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.getElementById('edit-obs-texto').focus();
+        };
+
+        function closeEditObsModal() {
+            const modal = document.getElementById('edit-obs-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
 
         function resetForm() {
             document.getElementById('record-form').reset();
@@ -1149,13 +1253,17 @@ ${buildHorizontalSheetHTML()}
                 saveData();
                 renderTable();
                 showToast(`Observación agregada a [Arch. ${numArchivador} - ${anio}].`);
+                const targetObs = document.getElementById(`obs-section-${anio}`);
+                if (targetObs) {
+                    targetObs.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
             });
 
-            // Restablecer ejemplos (2025)
+            // Restablecer ejemplos (2025-2026)
             document.getElementById('btn-restore-samples').addEventListener('click', () => {
                 openConfirm(
                     'Restablecer datos de ejemplo',
-                    'Esto reemplazará los registros actuales por los archivadores 01 al 06 del año 2025.',
+                    'Esto reemplazará los registros actuales por los archivadores de los años 2025 y 2026.',
                     () => {
                         records = JSON.parse(JSON.stringify(SAMPLE_RECORDS));
                         observations = JSON.parse(JSON.stringify(SAMPLE_OBSERVATIONS));
@@ -1199,6 +1307,35 @@ ${buildHorizontalSheetHTML()}
             document.getElementById('confirm-ok-btn').addEventListener('click', () => {
                 if (typeof confirmCallback === 'function') confirmCallback();
                 closeConfirm();
+            });
+
+            // Eventos del modal de edición de observaciones
+            document.getElementById('edit-obs-close-btn').addEventListener('click', closeEditObsModal);
+            document.getElementById('edit-obs-cancel-btn').addEventListener('click', closeEditObsModal);
+            document.getElementById('edit-obs-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const id = document.getElementById('edit-obs-id').value;
+                const numArchivador = document.getElementById('edit-obs-num').value.trim();
+                const anio = document.getElementById('edit-obs-anio').value.trim();
+                const texto = document.getElementById('edit-obs-texto').value.trim();
+
+                if (!numArchivador || !anio || !texto) {
+                    showToast('Complete todos los campos de la observación.', 'error');
+                    return;
+                }
+
+                const idx = observations.findIndex(o => o.id === id);
+                if (idx !== -1) {
+                    observations[idx] = { id, numArchivador, anio, texto };
+                    saveData();
+                    renderTable();
+                    showToast(`Observación [Arch. ${numArchivador} - ${anio}] actualizada.`);
+                    const targetObs = document.getElementById(`obs-section-${anio}`);
+                    if (targetObs) {
+                        targetObs.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                }
+                closeEditObsModal();
             });
         });
     </script>
