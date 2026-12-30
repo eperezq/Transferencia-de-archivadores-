@@ -116,6 +116,10 @@
                 </div>
                 <div class="flex flex-wrap items-center gap-3">
                     <p class="text-xs text-slate-500">Selecciona una jefatura para ver o editar su tabla de transferencia.</p>
+                    <button type="button" id="btn-export-datosjs"
+                        class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition cursor-pointer">
+                        ↓ Exportar datos.js
+                    </button>
                     <button type="button" id="btn-reload-datosjs"
                         class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold transition cursor-pointer">
                         ↻ Cargar datos.js
@@ -150,6 +154,10 @@
 
                 <!-- Acciones principales -->
                 <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" id="btn-export-doc"
+                        class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition cursor-pointer">
+                        <span>Descargar DOC</span>
+                    </button>
                     <button type="button" id="btn-export-csv"
                         class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-bold shadow-sm transition cursor-pointer">
                         <span>Exportar CSV</span>
@@ -570,6 +578,11 @@
         function loadJefaturas() {
             const saved = loadJSON(STORAGE_JEFATURAS_KEY, null);
             if (Array.isArray(saved) && saved.length > 0) return saved;
+            if (Array.isArray(window.SAMPLE_JEFATURAS) && window.SAMPLE_JEFATURAS.length > 0) {
+                const initialFromFull = JSON.parse(JSON.stringify(window.SAMPLE_JEFATURAS));
+                try { localStorage.setItem(STORAGE_JEFATURAS_KEY, JSON.stringify(initialFromFull)); } catch (e) {}
+                return initialFromFull;
+            }
             const initial = [
                 {
                     id: 'jef_principal',
@@ -585,34 +598,69 @@
             return initial;
         }
 
+        function exportDatosJS() {
+            try {
+                const principal = jefaturas.find(j => j.id === 'jef_principal') || jefaturas[0] || { records: [], observations: [] };
+                const content = [
+                    '// ==========================================',
+                    '// DATOS EXPORTADOS DESDE EL NAVEGADOR',
+                    '// Archivo: datos.js',
+                    '// ==========================================',
+                    '',
+                    `window.DEFAULT_COLORS = ${JSON.stringify(customColors, null, 4)};`,
+                    '',
+                    `window.SAMPLE_JEFATURAS = ${JSON.stringify(jefaturas, null, 4)};`,
+                    '',
+                    `window.SAMPLE_RECORDS = ${JSON.stringify(principal.records || [], null, 4)};`,
+                    '',
+                    `window.SAMPLE_OBSERVATIONS = ${JSON.stringify(principal.observations || [], null, 4)};`,
+                    ''
+                ].join('\n');
+
+                const blob = new Blob([content], { type: 'application/javascript;charset=utf-8' });
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = 'datos.js';
+                a.click();
+                URL.revokeObjectURL(a.href);
+                showToast('Archivo datos.js descargado con todos tus datos guardados.');
+            } catch (e) {
+                showToast('No se pudo generar el archivo datos.js.', 'error');
+            }
+        }
+
         function reloadFromDatosJS() {
-            if (!Array.isArray(window.SAMPLE_RECORDS) || !Array.isArray(window.SAMPLE_OBSERVATIONS)) {
+            if (!Array.isArray(window.SAMPLE_JEFATURAS) && (!Array.isArray(window.SAMPLE_RECORDS) || !Array.isArray(window.SAMPLE_OBSERVATIONS))) {
                 showToast('No se encontró datos.js en la misma carpeta que index.html.', 'error');
                 return;
             }
             openConfirmModal(
                 '¿Cargar datos desde datos.js?',
-                'Se reemplazará la Jefatura Principal (o se creará) con los registros y observaciones de ejemplo de datos.js.',
+                'Se actualizarán los registros con los datos guardados en el archivo datos.js.',
                 () => {
-                    const idx = jefaturas.findIndex(j => j.id === 'jef_principal');
-                    const baseJef = {
-                        id: 'jef_principal',
-                        name: 'Jefatura Principal (Registro Base)',
-                        description: 'Registros iniciales de transferencia 2025 - 2026',
-                        customFields: [],
-                        hiddenBaseFields: [],
-                        records: JSON.parse(JSON.stringify(window.SAMPLE_RECORDS)),
-                        observations: JSON.parse(JSON.stringify(window.SAMPLE_OBSERVATIONS))
-                    };
-                    if (idx !== -1) jefaturas[idx] = baseJef;
-                    else jefaturas.unshift(baseJef);
+                    if (Array.isArray(window.SAMPLE_JEFATURAS) && window.SAMPLE_JEFATURAS.length > 0) {
+                        jefaturas = JSON.parse(JSON.stringify(window.SAMPLE_JEFATURAS));
+                    } else {
+                        const idx = jefaturas.findIndex(j => j.id === 'jef_principal');
+                        const baseJef = {
+                            id: 'jef_principal',
+                            name: 'Jefatura Principal (Registro Base)',
+                            description: 'Registros iniciales de transferencia 2025 - 2026',
+                            customFields: [],
+                            hiddenBaseFields: [],
+                            records: JSON.parse(JSON.stringify(window.SAMPLE_RECORDS)),
+                            observations: JSON.parse(JSON.stringify(window.SAMPLE_OBSERVATIONS))
+                        };
+                        if (idx !== -1) jefaturas[idx] = baseJef;
+                        else jefaturas.unshift(baseJef);
+                    }
 
                     if (Array.isArray(window.DEFAULT_COLORS) && window.DEFAULT_COLORS.length > 0) {
                         customColors = JSON.parse(JSON.stringify(window.DEFAULT_COLORS));
                     }
                     saveData();
                     renderHomeView();
-                    showToast(`Datos cargados: ${baseJef.records.length} registro(s) y ${baseJef.observations.length} observación(es).`);
+                    showToast('Datos cargados correctamente desde datos.js.');
                 },
                 'Sí, cargar'
             );
@@ -1612,6 +1660,54 @@
         });
 
         // ==========================================
+        // 10.5. EXPORTAR A WORD (.DOC HORIZONTAL)
+        // ==========================================
+        function exportJefaturaDOC() {
+            const jef = getActiveJefatura();
+            if (!jef) return;
+            const bodyContent = buildPrintableHTML();
+            const safeName = jef.name.replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑ_-]+/g, '_');
+
+            const docHTML = `
+                <html xmlns:o="urn:schemas-microsoft-com:office:office"
+                      xmlns:w="urn:schemas-microsoft-com:office:word"
+                      xmlns="http://www.w3.org/TR/REC-html40">
+                <head>
+                    <meta charset="utf-8">
+                    <title>Transferencia - ${escapeHTML(jef.name)}</title>
+                    <style>
+                        @page Section1 {
+                            size: 29.7cm 21.0cm;
+                            mso-page-orientation: landscape;
+                            margin: 1.2cm 1.2cm 1.2cm 1.2cm;
+                        }
+                        div.Section1 { page: Section1; }
+                        body { font-family: Arial, sans-serif; color: #1e293b; }
+                        table { width: 100%; border-collapse: collapse; font-size: 10pt; }
+                        th, td { border: 1px solid #94a3b8; padding: 5px; }
+                        th { background-color: #1e3a8a; color: #ffffff; }
+                    </style>
+                </head>
+                <body>
+                    <div class="Section1">
+                        ${bodyContent}
+                    </div>
+                </body>
+                </html>
+            `;
+
+            const blob = new Blob(['\uFEFF' + docHTML], { type: 'application/msword;charset=utf-8' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `Transferencia_${safeName}.doc`;
+            a.click();
+            URL.revokeObjectURL(a.href);
+            showToast('Archivo Word (.doc) descargado en formato horizontal.');
+        }
+
+        document.getElementById('btn-export-doc').addEventListener('click', exportJefaturaDOC);
+
+        // ==========================================
         // 11. PDF HORIZONTAL Y WHATSAPP
         // ==========================================
         function buildHorizontalPDF() {
@@ -1787,6 +1883,7 @@
         });
 
         document.getElementById('search-input').addEventListener('input', renderDetailView);
+        document.getElementById('btn-export-datosjs').addEventListener('click', exportDatosJS);
         document.getElementById('btn-reload-datosjs').addEventListener('click', reloadFromDatosJS);
 
         // Inicialización
@@ -1799,4 +1896,3 @@
     </script>
 </body>
 </html>
-```
