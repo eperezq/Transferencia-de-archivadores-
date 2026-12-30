@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Registro de Transferencia de Archivadores - Gobierno Regional de Junín</title>
+    <title>Proyecto Transferencia de Archivadores - Gobierno Regional de Junín</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Fuente Inter -->
@@ -14,6 +14,8 @@
     <!-- jsPDF y AutoTable para generar PDF horizontal real -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#0f2557">
     <script>
         tailwind.config = {
             theme: {
@@ -42,237 +44,398 @@
         }
     </style>
 </head>
-  <link rel="manifest" href="./manifest.json">
-  <meta name="theme-color" content="#0f2557">
-
 <body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
 
     <!-- Datalist dinámico de colores de jefatura -->
     <datalist id="colores-archivador"></datalist>
 
     <!-- Notificación tipo Toast (sin alert()) -->
-    <div id="toast" class="fixed top-4 right-4 z-50 hidden max-w-sm px-4 py-3 rounded-xl shadow-lg text-sm font-semibold text-white transition-all duration-300"></div>
+    <div id="toast" class="fixed top-4 right-4 z-[70] hidden max-w-sm px-4 py-3 rounded-xl shadow-lg text-sm font-semibold text-white transition-all duration-300"></div>
 
-    <!-- Encabezado institucional -->
-    <header class="bg-gradient-to-r from-junin-900 via-junin-800 to-junin-700 text-white shadow-md no-print">
-        <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div class="flex items-center gap-3">
-                <div class="w-11 h-11 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
-                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/>
-                    </svg>
-                </div>
-                <div>
-                    <p class="text-[11px] uppercase tracking-widest text-blue-200 font-semibold">Gobierno Regional de Junín</p>
-                    <h1 class="text-lg sm:text-xl font-extrabold leading-tight">Registro de Transferencia de Archivadores</h1>
-                </div>
-            </div>
+    <!-- Input oculto para subir archivo CSV -->
+    <input type="file" id="csv-file-input" accept=".csv,text/csv" class="hidden">
 
-            <!-- Acciones principales -->
-            <div class="flex flex-wrap items-center gap-2">
-                <button type="button" id="btn-share-whatsapp"
-                    class="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer">
-                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                        <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0012.04 2zm0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.264 8.264 0 01-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 2.2 0 4.27.86 5.82 2.42a8.183 8.183 0 012.41 5.83c.02 4.54-3.68 8.23-8.22 8.23z"/>
-                    </svg>
-                    <span>Compartir por WhatsApp (PDF)</span>
-                </button>
-                <button type="button" id="btn-open-preview"
-                    class="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white text-junin-900 hover:bg-blue-50 text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
-                    </svg>
-                    <span>Descargar Horizontal</span>
-                </button>
-            </div>
-        </div>
-    </header>
-
-    <!-- Contenido principal -->
-    <main class="max-w-7xl w-full mx-auto px-4 py-6 flex-1 space-y-6">
-
-        <!-- Tarjetas de resumen -->
-        <section class="grid grid-cols-1 sm:grid-cols-3 gap-3 no-print">
-            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex items-center justify-between">
-                <div>
-                    <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Archivadores</p>
-                    <p id="total-records-count" class="text-2xl font-extrabold text-junin-900 mt-0.5">0</p>
-                </div>
-                <div class="w-10 h-10 rounded-xl bg-blue-50 text-junin-700 flex items-center justify-center font-bold">#</div>
-            </div>
-            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex items-center justify-between">
-                <div>
-                    <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Total Folios</p>
-                    <p id="total-folios-count" class="text-2xl font-extrabold text-emerald-700 mt-0.5">0</p>
-                </div>
-                <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold">F</div>
-            </div>
-            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex items-center justify-between">
-                <div>
-                    <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Observaciones</p>
-                    <p id="total-obs-count" class="text-2xl font-extrabold text-amber-600 mt-0.5">0</p>
-                </div>
-                <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold">!</div>
-            </div>
-        </section>
-
-        <!-- Formulario de registro / edición -->
-        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 no-print">
-            <div class="flex items-center justify-between mb-4">
-                <h2 id="form-title" class="text-base font-bold text-junin-900">Nuevo Registro de Archivador</h2>
-                <button type="button" id="btn-cancel-edit" class="hidden text-xs font-semibold text-rose-600 hover:underline cursor-pointer">
-                    Cancelar edición
-                </button>
-            </div>
-
-            <form id="record-form" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                <input type="hidden" id="edit-record-id">
-
-                <!-- N° de Archivador -->
-                <div>
-                    <label for="numArchivador" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
-                        N° de Archivador <span class="text-rose-500">*</span>
-                    </label>
-                    <input type="text" id="numArchivador" required placeholder="Ej. 01, 01-I, 02"
-                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-junin-700 focus:border-junin-700 outline-none transition">
-                </div>
-
-                <!-- Color de jefatura (opcional) + agregar nuevo color -->
-                <div>
-                    <label for="colorArchivador" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
-                        Color de jefatura <span class="text-slate-400 font-normal normal-case">(opcional)</span>
-                    </label>
-                    <input type="text" id="colorArchivador" list="colores-archivador" placeholder="Ej. Rosado, Amarillo"
-                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-junin-700 focus:border-junin-700 outline-none transition">
-                    <div class="mt-2 flex items-center gap-2">
-                        <input type="text" id="nuevoColorNombre" placeholder="Otro color de jefatura..."
-                            class="flex-1 px-3 py-1.5 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-junin-700 focus:border-junin-700 outline-none transition">
-                        <input type="color" id="nuevoColorHex" value="#1e40af" title="Elegir tono de referencia"
-                            class="w-8 h-7 p-0.5 rounded border border-slate-300 cursor-pointer bg-white">
-                        <button type="button" id="btnAgregarColor"
-                            class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold transition whitespace-nowrap cursor-pointer">
-                            + Agregar
-                        </button>
+    <!-- ========================================== -->
+    <!-- VISTA 1: PÁGINA DE PROYECTO (JEFATURAS)    -->
+    <!-- ========================================== -->
+    <div id="home-view" class="flex-1 flex flex-col">
+        <header class="bg-gradient-to-r from-junin-900 via-junin-800 to-junin-700 text-white shadow-md">
+            <div class="max-w-7xl mx-auto px-4 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/>
+                        </svg>
                     </div>
-                    <p id="colorMsg" class="text-[11px] text-emerald-700 mt-1 hidden"></p>
+                    <div>
+                        <p class="text-[11px] uppercase tracking-widest text-blue-200 font-semibold">Gobierno Regional de Junín</p>
+                        <h1 class="text-lg sm:text-2xl font-extrabold leading-tight">Proyecto: Transferencia de Archivadores</h1>
+                    </div>
                 </div>
+                <button type="button" id="btn-new-jefatura"
+                    class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-bold shadow-sm transition cursor-pointer">
+                    <span>+ Nueva Jefatura / Sección</span>
+                </button>
+            </div>
+        </header>
 
-                <!-- Año -->
-                <div>
-                    <label for="anio" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
-                        Año <span class="text-rose-500">*</span>
-                    </label>
-                    <input type="number" id="anio" required min="1990" max="2100" placeholder="Ej. 2025"
-                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-junin-700 focus:border-junin-700 outline-none transition">
+        <main class="max-w-7xl w-full mx-auto px-4 py-6 flex-1 space-y-6">
+            <!-- Resumen global del proyecto -->
+            <section class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Jefaturas / Secciones</p>
+                        <p id="home-total-jefaturas" class="text-2xl font-extrabold text-junin-900 mt-0.5">0</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-blue-50 text-junin-700 flex items-center justify-center font-bold">J</div>
                 </div>
-
-                <!-- Tipo de Documento -->
-                <div class="md:col-span-2 lg:col-span-1">
-                    <label for="tipoDocumento" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
-                        Tipo de Documento
-                    </label>
-                    <input type="text" id="tipoDocumento" placeholder="Ej. Emitido Reporte, Memorando..."
-                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-junin-700 focus:border-junin-700 outline-none transition">
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Total Archivadores</p>
+                        <p id="home-total-records" class="text-2xl font-extrabold text-emerald-700 mt-0.5">0</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold">#</div>
                 </div>
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Total Folios</p>
+                        <p id="home-total-folios" class="text-2xl font-extrabold text-amber-600 mt-0.5">0</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold">F</div>
+                </div>
+            </section>
 
-                <!-- Correlativo Numérico (Inicio - Fin) -->
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
-                        Correlativo Numérico (001-NN)
-                    </label>
-                    <div class="flex items-center gap-2">
-                        <input type="number" id="folioInicio" min="0" max="10000" placeholder="Inicio (1)"
-                            class="w-1/2 px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-junin-700 outline-none">
-                        <span class="text-slate-400 font-bold">-</span>
-                        <input type="number" id="folioFin" min="0" max="10000" placeholder="Fin (566)"
-                            class="w-1/2 px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-junin-700 outline-none">
+            <!-- Buscador de Jefaturas -->
+            <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="relative flex-1 max-w-md">
+                    <input type="text" id="home-search-input" placeholder="Buscar jefatura o sección..."
+                        class="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-junin-700 outline-none shadow-sm">
+                    <svg class="w-4 h-4 text-slate-400 absolute left-3 top-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
+                    </svg>
+                </div>
+                <p class="text-xs text-slate-500">Selecciona una jefatura para ver o editar su tabla de transferencia.</p>
+            </section>
+
+            <!-- Grid de tarjetas de Jefaturas -->
+            <section id="jefaturas-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></section>
+        </main>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- VISTA 2: REGISTRO DE LA JEFATURA ACTIVA    -->
+    <!-- ========================================== -->
+    <div id="detail-view" class="hidden flex-1 flex flex-col">
+        <header class="bg-gradient-to-r from-junin-900 via-junin-800 to-junin-700 text-white shadow-md no-print">
+            <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                <div class="flex items-start sm:items-center gap-3">
+                    <button type="button" id="btn-back-home" title="Volver al proyecto"
+                        class="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shrink-0 cursor-pointer transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                        </svg>
+                        <span>Proyecto</span>
+                    </button>
+                    <div>
+                        <p id="detail-jefatura-subtitle" class="text-[11px] uppercase tracking-widest text-blue-200 font-semibold">Gobierno Regional de Junín</p>
+                        <h1 id="detail-jefatura-title" class="text-lg sm:text-xl font-extrabold leading-tight">Registro de Transferencia de Archivadores</h1>
                     </div>
                 </div>
 
-                <!-- Folios totales -->
-                <div>
-                    <label for="folios" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
-                        Total Folios
-                    </label>
-                    <input type="number" id="folios" min="0" placeholder="Auto o manual"
-                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-junin-700 outline-none">
-                </div>
-
-                <!-- Fecha Extrema Inicio -->
-                <div>
-                    <label for="fechaInicio" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
-                        Fecha Inicio (DD/MM/AAAA)
-                    </label>
-                    <input type="text" id="fechaInicio" placeholder="Ej. 17/07/2025" maxlength="10"
-                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-junin-700 outline-none">
-                </div>
-
-                <!-- Fecha Extrema Final -->
-                <div>
-                    <label for="fechaFin" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
-                        Fecha Final (DD/MM/AAAA)
-                    </label>
-                    <input type="text" id="fechaFin" placeholder="Ej. 13/10/2025" maxlength="10"
-                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-junin-700 outline-none">
-                </div>
-
-                <!-- Botón Guardar -->
-                <div class="flex items-end">
-                    <button type="submit" id="btn-submit-record"
-                        class="w-full px-4 py-2.5 rounded-xl bg-junin-800 hover:bg-junin-900 text-white text-sm font-bold shadow-sm transition cursor-pointer">
-                        + Guardar Archivador
+                <!-- Acciones principales -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" id="btn-export-csv"
+                        class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-bold shadow-sm transition cursor-pointer">
+                        <span>Exportar CSV</span>
+                    </button>
+                    <button type="button" id="btn-import-csv"
+                        class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm transition cursor-pointer">
+                        <span>Subir CSV</span>
+                    </button>
+                    <button type="button" id="btn-share-whatsapp"
+                        class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold shadow-sm transition cursor-pointer">
+                        <span>Compartir WhatsApp (PDF)</span>
+                    </button>
+                    <button type="button" id="btn-open-preview"
+                        class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white text-junin-900 hover:bg-blue-50 text-xs font-bold shadow-sm transition cursor-pointer">
+                        <span>Descargar Horizontal</span>
                     </button>
                 </div>
-            </form>
-        </section>
-
-        <!-- Buscador -->
-        <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
-            <div class="relative flex-1 max-w-md">
-                <input type="text" id="search-input" placeholder="Buscar por N°, año, color, tipo o observación..."
-                    class="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-junin-700 outline-none shadow-sm">
-                <svg class="w-4 h-4 text-slate-400 absolute left-3 top-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
-                </svg>
             </div>
-            <button type="button" id="btn-reset-demo"
-                class="text-xs font-semibold text-slate-500 hover:text-junin-800 underline cursor-pointer self-start sm:self-auto">
-                Restaurar datos de ejemplo
-            </button>
-        </section>
+        </header>
 
-        <!-- Contenedor dinámico de tablas y observaciones agrupadas por AÑO -->
-        <section id="tables-by-year-container" class="space-y-8"></section>
+        <main class="max-w-7xl w-full mx-auto px-4 py-6 flex-1 space-y-6">
+            <!-- Tarjetas de resumen -->
+            <section class="grid grid-cols-1 sm:grid-cols-3 gap-3 no-print">
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Archivadores</p>
+                        <p id="total-records-count" class="text-2xl font-extrabold text-junin-900 mt-0.5">0</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-blue-50 text-junin-700 flex items-center justify-center font-bold">#</div>
+                </div>
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Total Folios</p>
+                        <p id="total-folios-count" class="text-2xl font-extrabold text-emerald-700 mt-0.5">0</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold">F</div>
+                </div>
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Observaciones</p>
+                        <p id="total-obs-count" class="text-2xl font-extrabold text-amber-600 mt-0.5">0</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold">!</div>
+                </div>
+            </section>
 
-        <!-- Panel inferior para agregar observación rápida -->
-        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 no-print">
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 mb-3">
-                <h2 class="text-sm font-extrabold uppercase tracking-wide text-junin-900">Agregar Observación Rápida</h2>
-                <span id="quick-obs-counter" class="text-xs text-slate-500 font-medium">0 observación(es) registrada(s)</span>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
-                <select id="quick-obs-record"
-                    class="md:col-span-4 px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-emerald-600 outline-none">
-                </select>
-                <input type="text" id="quick-obs-text" placeholder="Escribir nueva observación para este archivador..."
-                    class="md:col-span-5 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-600 outline-none">
-                <button type="button" id="btn-quick-obs-add"
-                    class="md:col-span-3 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition cursor-pointer">
-                    + Agregar Observación
-                </button>
-            </div>
-        </section>
-    </main>
+            <!-- Formulario de registro / edición -->
+            <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 no-print">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <h2 id="form-title" class="text-base font-bold text-junin-900">Nuevo Registro de Archivador</h2>
+                    <div class="flex items-center gap-3">
+                        <button type="button" id="btn-manage-fields"
+                            class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">
+                            ⚙ Gestionar Campos
+                        </button>
+                        <button type="button" id="btn-cancel-edit" class="hidden text-xs font-semibold text-rose-600 hover:underline cursor-pointer">
+                            Cancelar edición
+                        </button>
+                    </div>
+                </div>
+
+                <form id="record-form" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <input type="hidden" id="edit-record-id">
+
+                    <!-- N° de Archivador -->
+                    <div>
+                        <label for="numArchivador" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
+                            N° de Archivador <span class="text-rose-500">*</span>
+                        </label>
+                        <input type="text" id="numArchivador" required placeholder="Ej. 01, 01-I, 02"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-junin-700 outline-none transition">
+                    </div>
+
+                    <!-- Color de jefatura (opcional) -->
+                    <div>
+                        <label for="colorArchivador" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
+                            Color de jefatura <span class="text-slate-400 font-normal normal-case">(opcional)</span>
+                        </label>
+                        <input type="text" id="colorArchivador" list="colores-archivador" placeholder="Ej. Rosado, Amarillo"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-junin-700 outline-none transition">
+                        <div class="mt-2 flex items-center gap-2">
+                            <input type="text" id="nuevoColorNombre" placeholder="Otro color..."
+                                class="flex-1 px-3 py-1.5 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-junin-700 outline-none">
+                            <input type="color" id="nuevoColorHex" value="#1e40af" title="Tono de referencia"
+                                class="w-8 h-7 p-0.5 rounded border border-slate-300 cursor-pointer bg-white">
+                            <button type="button" id="btnAgregarColor"
+                                class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold transition whitespace-nowrap cursor-pointer">
+                                + Agregar
+                            </button>
+                        </div>
+                        <p id="colorMsg" class="text-[11px] text-emerald-700 mt-1 hidden"></p>
+                    </div>
+
+                    <!-- Año -->
+                    <div>
+                        <label for="anio" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
+                            Año <span class="text-rose-500">*</span>
+                        </label>
+                        <input type="number" id="anio" required min="1990" max="2100" placeholder="Ej. 2025"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-junin-700 outline-none transition">
+                    </div>
+
+                    <!-- Tipo de Documento -->
+                    <div class="md:col-span-2 lg:col-span-1">
+                        <label for="tipoDocumento" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
+                            Tipo de Documento
+                        </label>
+                        <input type="text" id="tipoDocumento" placeholder="Ej. Emitido Reporte, Memorando..."
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-junin-700 outline-none transition">
+                    </div>
+
+                    <!-- Correlativo Numérico -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
+                            Correlativo Numérico (001-NN)
+                        </label>
+                        <div class="flex items-center gap-2">
+                            <input type="number" id="folioInicio" min="0" max="10000" placeholder="Inicio (1)"
+                                class="w-1/2 px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-junin-700 outline-none">
+                            <span class="text-slate-400 font-bold">-</span>
+                            <input type="number" id="folioFin" min="0" max="10000" placeholder="Fin (566)"
+                                class="w-1/2 px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-junin-700 outline-none">
+                        </div>
+                    </div>
+
+                    <!-- Folios totales -->
+                    <div>
+                        <label for="folios" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
+                            Total Folios
+                        </label>
+                        <input type="number" id="folios" min="0" placeholder="Auto o manual"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-junin-700 outline-none">
+                    </div>
+
+                    <!-- Fecha Extrema Inicio -->
+                    <div>
+                        <label for="fechaInicio" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
+                            Fecha Inicio (DD/MM/AAAA)
+                        </label>
+                        <input type="text" id="fechaInicio" placeholder="Ej. 17/07/2025" maxlength="10"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-junin-700 outline-none">
+                    </div>
+
+                    <!-- Fecha Extrema Final -->
+                    <div>
+                        <label for="fechaFin" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
+                            Fecha Final (DD/MM/AAAA)
+                        </label>
+                        <input type="text" id="fechaFin" placeholder="Ej. 13/10/2025" maxlength="10"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-junin-700 outline-none">
+                    </div>
+
+                    <!-- Contenedor dinámico de campos personalizados -->
+                    <div id="custom-fields-inputs-container" class="contents"></div>
+
+                    <!-- Botón Guardar -->
+                    <div class="flex items-end">
+                        <button type="submit" id="btn-submit-record"
+                            class="w-full px-4 py-2.5 rounded-xl bg-junin-800 hover:bg-junin-900 text-white text-sm font-bold shadow-sm transition cursor-pointer">
+                            + Guardar Archivador
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Buscador -->
+            <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
+                <div class="relative flex-1 max-w-md">
+                    <input type="text" id="search-input" placeholder="Buscar por N°, año, color, tipo, observación o campo extra..."
+                        class="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-junin-700 outline-none shadow-sm">
+                    <svg class="w-4 h-4 text-slate-400 absolute left-3 top-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
+                    </svg>
+                </div>
+            </section>
+
+            <!-- Contenedor dinámico de tablas y observaciones agrupadas por AÑO -->
+            <section id="tables-by-year-container" class="space-y-8"></section>
+
+            <!-- Panel inferior para agregar observación rápida -->
+            <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 no-print">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 mb-3">
+                    <h2 class="text-sm font-extrabold uppercase tracking-wide text-junin-900">Agregar Observación Rápida</h2>
+                    <span id="quick-obs-counter" class="text-xs text-slate-500 font-medium">0 observación(es) registrada(s)</span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+                    <select id="quick-obs-record"
+                        class="md:col-span-4 px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-emerald-600 outline-none"></select>
+                    <input type="text" id="quick-obs-text" placeholder="Escribir nueva observación para este archivador..."
+                        class="md:col-span-5 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-600 outline-none">
+                    <button type="button" id="btn-quick-obs-add"
+                        class="md:col-span-3 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition cursor-pointer">
+                        + Agregar Observación
+                    </button>
+                </div>
+            </section>
+        </main>
+    </div>
 
     <!-- Pie de página -->
     <footer class="bg-white border-t border-slate-200 py-4 mt-8 no-print">
         <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500">
-            Gobierno Regional de Junín — Sistema de Registro de Transferencia de Archivadores (Guardado automático local)
+            Gobierno Regional de Junín — Proyecto de Transferencia de Archivadores por Jefaturas (Guardado automático local)
         </div>
     </footer>
 
-    <!-- Modal para editar observación -->
-    <div id="edit-obs-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <!-- ========================================== -->
+    <!-- MODAL: CREAR / EDITAR JEFATURA             -->
+    <!-- ========================================== -->
+    <div id="jefatura-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-md p-5 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 id="jefatura-modal-title" class="text-base font-bold text-junin-900">Nueva Jefatura / Sección</h3>
+                <button type="button" id="btn-close-jefatura-modal" class="text-slate-400 hover:text-slate-700 text-xl font-bold cursor-pointer">&times;</button>
+            </div>
+            <input type="hidden" id="edit-jefatura-id">
+            <div class="space-y-3">
+                <div>
+                    <label for="jefatura-name" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1">Nombre de la Jefatura / Sección *</label>
+                    <input type="text" id="jefatura-name" placeholder="Ej. Unidad de Operaciones (UO)"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-junin-700 outline-none">
+                </div>
+                <div>
+                    <label for="jefatura-desc" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1">Descripción o Responsable (opcional)</label>
+                    <input type="text" id="jefatura-desc" placeholder="Ej. Archivo de documentos emitidos y recibidos"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-junin-700 outline-none">
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" id="btn-cancel-jefatura" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50 cursor-pointer">Cancelar</button>
+                <button type="button" id="btn-save-jefatura" class="px-4 py-2 rounded-xl bg-junin-800 hover:bg-junin-900 text-white text-sm font-bold cursor-pointer">Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL: GESTIONAR CAMPOS DEL FORMULARIO     -->
+    <!-- ========================================== -->
+    <div id="fields-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg p-5 space-y-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="text-base font-bold text-junin-900">Gestionar Campos del Formulario</h3>
+                    <p class="text-xs text-slate-500">Agrega, edita o retira campos del formulario para esta jefatura.</p>
+                </div>
+                <button type="button" id="btn-close-fields-modal" class="text-slate-400 hover:text-slate-700 text-xl font-bold cursor-pointer">&times;</button>
+            </div>
+
+            <!-- Formulario para agregar / editar campo personalizado -->
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+                <input type="hidden" id="edit-field-id">
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                    <input type="text" id="field-label-input" placeholder="Nombre del campo (ej. Estante, Caja)"
+                        class="sm:col-span-6 px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-junin-700 outline-none">
+                    <select id="field-type-input"
+                        class="sm:col-span-3 px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-junin-700 outline-none">
+                        <option value="text">Texto</option>
+                        <option value="number">Número</option>
+                        <option value="date">Fecha</option>
+                    </select>
+                    <button type="button" id="btn-save-field"
+                        class="sm:col-span-3 px-3 py-2 rounded-lg bg-junin-800 hover:bg-junin-900 text-white text-xs font-bold cursor-pointer">
+                        + Agregar
+                    </button>
+                </div>
+                <button type="button" id="btn-cancel-field-edit" class="hidden text-xs font-semibold text-rose-600 hover:underline cursor-pointer">
+                    Cancelar edición de campo
+                </button>
+            </div>
+
+            <!-- Lista de campos actuales -->
+            <div class="space-y-3 max-h-72 overflow-y-auto pr-1">
+                <div>
+                    <p class="text-[11px] font-bold uppercase tracking-wide text-slate-500 mb-1.5">Campos base del formulario</p>
+                    <div class="space-y-1.5" id="base-fields-list"></div>
+                </div>
+                <div class="pt-2 border-t border-slate-100">
+                    <p class="text-[11px] font-bold uppercase tracking-wide text-slate-500 mb-1.5">Campos personalizados agregados</p>
+                    <div class="space-y-1.5" id="custom-fields-list"></div>
+                </div>
+            </div>
+
+            <div class="flex justify-end pt-2 border-t border-slate-100">
+                <button type="button" id="btn-done-fields-modal" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold cursor-pointer">Listo</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL: EDITAR OBSERVACIÓN                  -->
+    <!-- ========================================== -->
+    <div id="edit-obs-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
         <div class="bg-white rounded-2xl shadow-xl w-full max-w-md p-5 space-y-4">
             <div class="flex items-center justify-between">
                 <h3 class="text-base font-bold text-junin-900">Editar Observación</h3>
@@ -307,13 +470,15 @@
         </div>
     </div>
 
-    <!-- Modal de Vista Previa / Descarga Horizontal -->
-    <div id="preview-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <!-- ========================================== -->
+    <!-- MODAL: VISTA PREVIA / DESCARGA HORIZONTAL  -->
+    <!-- ========================================== -->
+    <div id="preview-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4 no-print">
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-5xl max-h-[90vh] flex flex-col overflow-hidden">
             <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-slate-50">
                 <div>
                     <h3 class="text-base font-bold text-junin-900">Vista Previa — Formato Horizontal (A4 Landscape)</h3>
-                    <p class="text-xs text-slate-500">Incluye tablas y observaciones independientes por año.</p>
+                    <p id="preview-jefatura-label" class="text-xs text-slate-500">Incluye tablas y observaciones independientes por año.</p>
                 </div>
                 <div class="flex items-center gap-2">
                     <button type="button" id="btn-download-html" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">
@@ -329,80 +494,63 @@
         </div>
     </div>
 
+    <!-- ========================================== -->
+    <!-- MODAL: CONFIRMACIÓN DE ELIMINACIÓN         -->
+    <!-- ========================================== -->
+    <div id="confirm-modal" class="fixed inset-0 z-[60] hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-5 space-y-4">
+            <div class="flex items-start gap-3">
+                <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h3 id="confirm-modal-title" class="text-base font-bold text-slate-900">¿Confirmar eliminación?</h3>
+                    <p id="confirm-modal-message" class="text-xs sm:text-sm text-slate-600 mt-1">Esta acción no se puede deshacer.</p>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" id="btn-confirm-cancel" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs sm:text-sm font-semibold hover:bg-slate-50 cursor-pointer">
+                    Cancelar
+                </button>
+                <button type="button" id="btn-confirm-accept" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold cursor-pointer">
+                    Sí, eliminar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Datos iniciales cargados desde archivo externo -->
+    <script src="./datos.js"></script>
     <script>
         // ==========================================
         // 1. CONSTANTES Y DATOS INICIALES
         // ==========================================
-        const STORAGE_RECORDS_KEY = 'grj_archivadores_records_v3';
-        const STORAGE_OBS_KEY = 'grj_archivadores_obs_v3';
+        const STORAGE_JEFATURAS_KEY = 'grj_proyecto_jefaturas_v1';
         const STORAGE_COLORS_KEY = 'grj_archivadores_colores_v1';
 
-        const DEFAULT_COLORS = [
-            { name: 'Rosado', hex: '#ec4899' },
-            { name: 'Amarillo', hex: '#eab308' },
-            { name: 'Azul', hex: '#2563eb' },
-            { name: 'Verde', hex: '#16a34a' },
-            { name: 'Celeste', hex: '#0ea5e9' },
-            { name: 'Naranja', hex: '#f97316' },
-            { name: 'Blanco', hex: '#94a3b8' },
-            { name: 'Rojo', hex: '#dc2626' }
+        const BASE_FIELDS_DEF = [
+            { key: 'numArchivador', label: 'N° de Archivador', required: true },
+            { key: 'color', label: 'Color de jefatura (opcional)', required: false },
+            { key: 'anio', label: 'Año', required: true },
+            { key: 'tipoDocumento', label: 'Tipo de Documento', required: false },
+            { key: 'correlativo', label: 'Correlativo Numérico (001-NN)', required: false },
+            { key: 'folios', label: 'Total Folios', required: false },
+            { key: 'fechaInicio', label: 'Fecha Inicio (DD/MM/AAAA)', required: false },
+            { key: 'fechaFin', label: 'Fecha Final (DD/MM/AAAA)', required: false }
         ];
 
-        const SAMPLE_RECORDS = [
-            // AÑO 2025
-            { id: 'r25_01', numArchivador: '01', color: '', anio: '2025', tipoDocumento: 'Emitido Reporte', folioInicio: '1', folioFin: '566', fechaInicio: '17/07/2025', fechaFin: '13/10/2025', folios: 566 },
-            { id: 'r25_02', numArchivador: '02', color: '', anio: '2025', tipoDocumento: 'Emitido Reporte Informe', folioInicio: '1', folioFin: '444', fechaInicio: '23/10/2025', fechaFin: '31/12/2025', folios: 444 },
-            { id: 'r25_03', numArchivador: '03', color: '', anio: '2025', tipoDocumento: 'Memorando Interno múltiple', folioInicio: '1', folioFin: '352', fechaInicio: '25/04/2025', fechaFin: '14/11/2025', folios: 352 },
-            { id: 'r25_04', numArchivador: '04', color: '', anio: '2025', tipoDocumento: '', folioInicio: '', folioFin: '', fechaInicio: '', fechaFin: '', folios: 0 },
-            { id: 'r25_05', numArchivador: '05', color: '', anio: '2025', tipoDocumento: 'Manifiesto de Pasajero y hoja de Ruta', folioInicio: '1', folioFin: '220', fechaInicio: '14/04/2025', fechaFin: '31/12/2025', folios: 220 },
-            { id: 'r25_06', numArchivador: '06', color: '', anio: '2025', tipoDocumento: 'Documento Interno UCA, UO, UIO, UL', folioInicio: '1', folioFin: '102', fechaInicio: '26/02/2024', fechaFin: '24/07/2025', folios: 102 },
-            { id: 'r25_07', numArchivador: '07', color: '', anio: '2025', tipoDocumento: 'Documento Recibido memorando, múltiple', folioInicio: '1', folioFin: '465', fechaInicio: '22/11/2024', fechaFin: '31/12/2025', folios: 465 },
-            // AÑO 2026
-            { id: 'r26_01i', numArchivador: '01-I', color: '', anio: '2026', tipoDocumento: 'Reportes', folioInicio: '1', folioFin: '549', fechaInicio: '19/02/2026', fechaFin: '15/05/2026', folios: 549 },
-            { id: 'r26_01ii', numArchivador: '01-II', color: '', anio: '2026', tipoDocumento: 'Reportes', folioInicio: '1', folioFin: '564', fechaInicio: '19/05/2026', fechaFin: '01/10/2026', folios: 564 },
-            { id: 'r26_02', numArchivador: '02', color: '', anio: '2026', tipoDocumento: 'Internos, M. Interno, memorando, rol de turno', folioInicio: '1', folioFin: '170', fechaInicio: '05/01/2026', fechaFin: '11/02/2026', folios: 170 },
-            { id: 'r26_03', numArchivador: '03', color: '', anio: '2026', tipoDocumento: 'Memorando múltiple', folioInicio: '1', folioFin: '256', fechaInicio: '05/01/2026', fechaFin: '18/03/2026', folios: 256 },
-            { id: 'r26_04', numArchivador: '04', color: '', anio: '2026', tipoDocumento: 'D. Internos: UGA, UO, UUB, UIE, UII, USO, Reportes Arch.', folioInicio: '1', folioFin: '116', fechaInicio: '08/01/2026', fechaFin: '14/05/2026', folios: 116 },
-            { id: 'r26_05', numArchivador: '05', color: '', anio: '2026', tipoDocumento: 'Recibido Reporte informe, Resoluciones', folioInicio: '1', folioFin: '260', fechaInicio: '03/12/2025', fechaFin: '15/05/2026', folios: 260 },
-            { id: 'r26_06', numArchivador: '06', color: '', anio: '2026', tipoDocumento: 'Documentos Emitidos manifiestos', folioInicio: '1', folioFin: '239', fechaInicio: '02/01/2026', fechaFin: '08/04/2026', folios: 239 }
-        ];
-
-        const SAMPLE_OBSERVATIONS = [
-            // AÑO 2025
-            { id: 'o25_1', numArchivador: '01', color: 'Rosado', anio: '2025', text: 'Faltan 257-258-259-261 / Repetido: 304.' },
-            { id: 'o25_2', numArchivador: '03', color: '', anio: '2025', text: 'Faltan 99-100-101-102-103-104-105.' },
-            { id: 'o25_3', numArchivador: '01', color: 'Amarillo', anio: '2025', text: 'Repetido 86.' },
-            { id: 'o25_4', numArchivador: '03', color: 'Amarillo', anio: '2025', text: 'Hay dos bloques, inicia del 1-218, el folio 61 se duplica, falta el folio 139. Del bloque 209-352 falta el folio 350.' },
-            { id: 'o25_5', numArchivador: '07', color: '', anio: '2025', text: 'Hoja no escrita entre folio 171-170.' },
-            { id: 'o25_6', numArchivador: '07', color: '', anio: '2025', text: '30 hojas foliado entre 425 y 426.' },
-            { id: 'o25_7', numArchivador: '07', color: '', anio: '2025', text: '5 hojas foliado entre 426 y 427.' },
-            { id: 'o25_8', numArchivador: '07', color: '', anio: '2025', text: '6 hojas incluidos entre 430 y 429.' },
-            { id: 'o25_9', numArchivador: '07', color: '', anio: '2025', text: '6 hojas incluidos entre 437 y 438.' },
-            { id: 'o25_10', numArchivador: '07', color: '', anio: '2025', text: '2 hojas incluidos entre 439 y 440.' },
-            // AÑO 2026
-            { id: 'o26_1', numArchivador: '02', color: '', anio: '2026', text: 'Hoja no foliada número 87 (Falta foliar).' },
-            { id: 'o26_2', numArchivador: '03', color: '', anio: '2026', text: '3 hojas entre 87-88.' },
-            { id: 'o26_3', numArchivador: '03', color: '', anio: '2026', text: '2 hojas entre 98-99.' },
-            { id: 'o26_4', numArchivador: '03', color: '', anio: '2026', text: '6 hojas entre 102-103.' },
-            { id: 'o26_5', numArchivador: '03', color: '', anio: '2026', text: '33 hojas entre 199-200.' },
-            { id: 'o26_6', numArchivador: '03', color: '', anio: '2026', text: 'Entre 248 y 249 hay una hoja sin foliar.' },
-            { id: 'o26_7', numArchivador: '04', color: '', anio: '2026', text: 'Documentos faltantes 61-62 y 77-78.' },
-            { id: 'o26_8', numArchivador: '04', color: '', anio: '2026', text: 'Documentos no correlativos: Reporte N° 093-2026, Informe Técnico N° 036-2026 (05 folios extra), Reporte N° 017-2026.' },
-            { id: 'o26_9', numArchivador: '04', color: '', anio: '2026', text: 'Informe N° 011-2026: Documento extra (05 folios).' },
-            { id: 'o26_10', numArchivador: '05', color: '', anio: '2026', text: 'Del folio 23 al 84 faltan folios correspondientes.' },
-            { id: 'o26_11', numArchivador: '05', color: '', anio: '2026', text: 'Del 108 al 109: 7 hojas incluidas.' },
-            { id: 'o26_12', numArchivador: '05', color: '', anio: '2026', text: 'Del 168 al 169: 4 hojas incluidas.' },
-            { id: 'o26_13', numArchivador: '05', color: '', anio: '2026', text: 'Del 201 al 202: 17 hojas incluidas.' },
-            { id: 'o26_14', numArchivador: '05', color: '', anio: '2026', text: 'Del 211 al 213: falta foliar el 212.' },
-            { id: 'o26_15', numArchivador: '05', color: '', anio: '2026', text: 'Faltan folios 247-248-249.' }
-        ];
+        const DEFAULT_COLORS = Array.isArray(window.DEFAULT_COLORS) ? window.DEFAULT_COLORS : [];
+        const SAMPLE_RECORDS = Array.isArray(window.SAMPLE_RECORDS) ? window.SAMPLE_RECORDS : [];
+        const SAMPLE_OBSERVATIONS = Array.isArray(window.SAMPLE_OBSERVATIONS) ? window.SAMPLE_OBSERVATIONS : [];
 
         // ==========================================
-        // 2. ESTADO Y UTILIDADES
+        // 2. ESTADO GLOBAL Y UTILIDADES
         // ==========================================
-        let records = loadJSON(STORAGE_RECORDS_KEY, SAMPLE_RECORDS);
-        let observations = loadJSON(STORAGE_OBS_KEY, SAMPLE_OBSERVATIONS);
         let customColors = loadJSON(STORAGE_COLORS_KEY, DEFAULT_COLORS);
+        let jefaturas = loadJefaturas();
+        let activeJefaturaId = null;
 
         function loadJSON(key, fallback) {
             try {
@@ -413,14 +561,49 @@
             }
         }
 
+        function loadJefaturas() {
+            const saved = loadJSON(STORAGE_JEFATURAS_KEY, null);
+            if (Array.isArray(saved) && saved.length > 0) return saved;
+            const initial = [
+                {
+                    id: 'jef_principal',
+                    name: 'Jefatura Principal (Registro Base)',
+                    description: 'Registros iniciales de transferencia 2025 - 2026',
+                    customFields: [],
+                    hiddenBaseFields: [],
+                    records: JSON.parse(JSON.stringify(SAMPLE_RECORDS)),
+                    observations: JSON.parse(JSON.stringify(SAMPLE_OBSERVATIONS))
+                }
+            ];
+            try { localStorage.setItem(STORAGE_JEFATURAS_KEY, JSON.stringify(initial)); } catch (e) {}
+            return initial;
+        }
+
         function saveData() {
             try {
-                localStorage.setItem(STORAGE_RECORDS_KEY, JSON.stringify(records));
-                localStorage.setItem(STORAGE_OBS_KEY, JSON.stringify(observations));
+                localStorage.setItem(STORAGE_JEFATURAS_KEY, JSON.stringify(jefaturas));
                 localStorage.setItem(STORAGE_COLORS_KEY, JSON.stringify(customColors));
             } catch (e) {
                 showToast('No se pudo guardar en el almacenamiento local.', 'error');
             }
+        }
+
+        function getActiveJefatura() {
+            return jefaturas.find(j => j.id === activeJefaturaId) || null;
+        }
+
+        function getActiveCustomFields() {
+            const jef = getActiveJefatura();
+            if (!jef) return [];
+            if (!Array.isArray(jef.customFields)) jef.customFields = [];
+            return jef.customFields;
+        }
+
+        function getHiddenBaseFields() {
+            const jef = getActiveJefatura();
+            if (!jef) return [];
+            if (!Array.isArray(jef.hiddenBaseFields)) jef.hiddenBaseFields = [];
+            return jef.hiddenBaseFields;
         }
 
         function generateId(prefix = 'id') {
@@ -430,7 +613,7 @@
         function showToast(msg, type = 'success') {
             const toast = document.getElementById('toast');
             toast.textContent = msg;
-            toast.className = `fixed top-4 right-4 z-50 max-w-sm px-4 py-3 rounded-xl shadow-lg text-sm font-semibold text-white transition-all duration-300 ${
+            toast.className = `fixed top-4 right-4 z-[70] max-w-sm px-4 py-3 rounded-xl shadow-lg text-sm font-semibold text-white transition-all duration-300 ${
                 type === 'error' ? 'bg-rose-600' : type === 'info' ? 'bg-junin-800' : 'bg-emerald-600'
             }`;
             toast.classList.remove('hidden');
@@ -465,20 +648,244 @@
 
         function refreshColorDatalist() {
             const dl = document.getElementById('colores-archivador');
-            dl.innerHTML = customColors.map(c => `<option value="${escapeHTML(c.name)}"></option>`).join('');
+            if (dl) dl.innerHTML = customColors.map(c => `<option value="${escapeHTML(c.name)}"></option>`).join('');
         }
 
         // ==========================================
-        // 3. RENDERIZADO PRINCIPAL (POR AÑO)
+        // 3. MODAL DE CONFIRMACIÓN PERSONALIZADO
         // ==========================================
-        function renderAll() {
+        let _confirmCallback = null;
+        function openConfirmModal(title, message, onConfirm, acceptLabel = 'Sí, eliminar') {
+            document.getElementById('confirm-modal-title').textContent = title;
+            document.getElementById('confirm-modal-message').textContent = message;
+            document.getElementById('btn-confirm-accept').textContent = acceptLabel;
+            _confirmCallback = onConfirm;
+            document.getElementById('confirm-modal').classList.remove('hidden');
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirm-modal').classList.add('hidden');
+            _confirmCallback = null;
+        }
+
+        document.getElementById('btn-confirm-cancel').addEventListener('click', closeConfirmModal);
+        document.getElementById('btn-confirm-accept').addEventListener('click', () => {
+            const cb = _confirmCallback;
+            closeConfirmModal();
+            if (typeof cb === 'function') cb();
+        });
+
+        // ==========================================
+        // 4. NAVEGACIÓN ENTRE VISTAS
+        // ==========================================
+        function showHomeView() {
+            activeJefaturaId = null;
+            document.getElementById('detail-view').classList.add('hidden');
+            document.getElementById('home-view').classList.remove('hidden');
+            renderHomeView();
+        }
+
+        function openJefatura(id) {
+            const jef = jefaturas.find(j => j.id === id);
+            if (!jef) return;
+            activeJefaturaId = id;
+            document.getElementById('detail-jefatura-title').textContent = jef.name;
+            document.getElementById('detail-jefatura-subtitle').textContent = jef.description || 'Gobierno Regional de Junín';
+            document.getElementById('search-input').value = '';
+            resetForm();
+            document.getElementById('home-view').classList.add('hidden');
+            document.getElementById('detail-view').classList.remove('hidden');
+            renderDetailView();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        document.getElementById('btn-back-home').addEventListener('click', showHomeView);
+
+        // ==========================================
+        // 5. VISTA 1: PÁGINA DE PROYECTO (JEFATURAS)
+        // ==========================================
+        function renderHomeView() {
+            const query = (document.getElementById('home-search-input').value || '').trim().toLowerCase();
+            const filtered = jefaturas.filter(j => {
+                if (!query) return true;
+                return `${j.name} ${j.description || ''}`.toLowerCase().includes(query);
+            });
+
+            const totalRecords = jefaturas.reduce((s, j) => s + (j.records?.length || 0), 0);
+            const totalFolios = jefaturas.reduce((s, j) => s + (j.records || []).reduce((a, r) => a + (parseInt(r.folios, 10) || 0), 0), 0);
+            document.getElementById('home-total-jefaturas').textContent = jefaturas.length;
+            document.getElementById('home-total-records').textContent = totalRecords;
+            document.getElementById('home-total-folios').textContent = totalFolios;
+
+            const grid = document.getElementById('jefaturas-grid');
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">No se encontraron jefaturas. Crea una nueva con el botón "+ Nueva Jefatura / Sección".</div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(j => {
+                const recCount = (j.records || []).length;
+                const obsCount = (j.observations || []).length;
+                const foliosCount = (j.records || []).reduce((s, r) => s + (parseInt(r.folios, 10) || 0), 0);
+                const years = Array.from(new Set((j.records || []).map(r => String(r.anio).trim()).filter(Boolean))).sort();
+                return `
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition p-5 flex flex-col justify-between gap-4">
+                        <div class="space-y-2">
+                            <div class="flex items-start justify-between gap-2">
+                                <h3 class="text-base font-extrabold text-junin-900 leading-snug">${escapeHTML(j.name)}</h3>
+                                <div class="flex items-center gap-1 shrink-0">
+                                    <button type="button" onclick="openEditJefaturaModal('${j.id}')" title="Editar jefatura"
+                                        class="p-1.5 rounded-lg text-blue-600 hover:bg-blue-50 cursor-pointer">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                                        </svg>
+                                    </button>
+                                    <button type="button" onclick="deleteJefatura('${j.id}')" title="Eliminar jefatura"
+                                        class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 cursor-pointer">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7h6m-7 0a1 1 0 011-1h4a1 1 0 011 1"/>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                            <p class="text-xs text-slate-500">${escapeHTML(j.description || 'Sin descripción')}</p>
+                            <div class="flex flex-wrap gap-1.5 pt-1">
+                                <span class="px-2 py-0.5 rounded-full bg-blue-50 text-junin-800 text-[11px] font-bold">${recCount} archiv.</span>
+                                <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold">${foliosCount} folios</span>
+                                <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 text-[11px] font-bold">${obsCount} obs.</span>
+                                ${years.length ? `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold">Años: ${escapeHTML(years.join(', '))}</span>` : ''}
+                            </div>
+                        </div>
+                        <button type="button" onclick="openJefatura('${j.id}')"
+                            class="w-full py-2.5 rounded-xl bg-junin-800 hover:bg-junin-900 text-white text-xs sm:text-sm font-bold transition cursor-pointer">
+                            Abrir Tabla de Transferencia →
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        document.getElementById('home-search-input').addEventListener('input', renderHomeView);
+
+        function openNewJefaturaModal() {
+            document.getElementById('edit-jefatura-id').value = '';
+            document.getElementById('jefatura-name').value = '';
+            document.getElementById('jefatura-desc').value = '';
+            document.getElementById('jefatura-modal-title').textContent = 'Nueva Jefatura / Sección';
+            document.getElementById('jefatura-modal').classList.remove('hidden');
+        }
+
+        function openEditJefaturaModal(id) {
+            const j = jefaturas.find(item => item.id === id);
+            if (!j) return;
+            document.getElementById('edit-jefatura-id').value = j.id;
+            document.getElementById('jefatura-name').value = j.name;
+            document.getElementById('jefatura-desc').value = j.description || '';
+            document.getElementById('jefatura-modal-title').textContent = 'Editar Jefatura / Sección';
+            document.getElementById('jefatura-modal').classList.remove('hidden');
+        }
+
+        function closeJefaturaModal() {
+            document.getElementById('jefatura-modal').classList.add('hidden');
+        }
+
+        document.getElementById('btn-new-jefatura').addEventListener('click', openNewJefaturaModal);
+        document.getElementById('btn-close-jefatura-modal').addEventListener('click', closeJefaturaModal);
+        document.getElementById('btn-cancel-jefatura').addEventListener('click', closeJefaturaModal);
+
+        document.getElementById('btn-save-jefatura').addEventListener('click', () => {
+            const id = document.getElementById('edit-jefatura-id').value;
+            const name = document.getElementById('jefatura-name').value.trim();
+            const description = document.getElementById('jefatura-desc').value.trim();
+            if (!name) {
+                showToast('Ingresa el nombre de la jefatura o sección.', 'error');
+                return;
+            }
+            if (id) {
+                const idx = jefaturas.findIndex(j => j.id === id);
+                if (idx !== -1) {
+                    jefaturas[idx].name = name;
+                    jefaturas[idx].description = description;
+                    showToast('Jefatura actualizada.');
+                }
+            } else {
+                jefaturas.push({ id: generateId('jef'), name, description, customFields: [], hiddenBaseFields: [], records: [], observations: [] });
+                showToast('Nueva jefatura creada.');
+            }
+            saveData();
+            closeJefaturaModal();
+            renderHomeView();
+        });
+
+        function deleteJefatura(id) {
+            const j = jefaturas.find(item => item.id === id);
+            if (!j) return;
+            openConfirmModal(
+                '¿Eliminar Jefatura / Sección?',
+                `Se eliminará "${j.name}" junto con todos sus archivadores y observaciones.`,
+                () => {
+                    jefaturas = jefaturas.filter(item => item.id !== id);
+                    saveData();
+                    renderHomeView();
+                    showToast('Jefatura eliminada.', 'info');
+                }
+            );
+        }
+
+        // ==========================================
+        // 6. VISTA 2: RENDERIZADO POR AÑO
+        // ==========================================
+        function applyBaseFieldsVisibility() {
+            const hidden = getHiddenBaseFields();
+            const map = {
+                color: 'colorArchivador',
+                tipoDocumento: 'tipoDocumento',
+                correlativo: 'folioInicio',
+                folios: 'folios',
+                fechaInicio: 'fechaInicio',
+                fechaFin: 'fechaFin'
+            };
+            Object.entries(map).forEach(([key, inputId]) => {
+                const el = document.getElementById(inputId);
+                if (!el) return;
+                const wrapper = el.closest('#record-form > div');
+                if (wrapper) wrapper.classList.toggle('hidden', hidden.includes(key));
+            });
+        }
+
+        function renderCustomFieldInputs() {
+            const container = document.getElementById('custom-fields-inputs-container');
+            if (!container) return;
+            const fields = getActiveCustomFields();
+            container.innerHTML = fields.map(f => `
+                <div>
+                    <label for="cf_${escapeHTML(f.id)}" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
+                        ${escapeHTML(f.label)}
+                    </label>
+                    <input type="${escapeHTML(f.type || 'text')}" id="cf_${escapeHTML(f.id)}" data-cf-id="${escapeHTML(f.id)}"
+                        placeholder="Escribir ${escapeHTML(f.label)}..."
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-junin-700 outline-none transition">
+                </div>
+            `).join('');
+        }
+
+        function renderDetailView() {
+            const jef = getActiveJefatura();
+            if (!jef) return;
+            const records = jef.records || [];
+            const observations = jef.observations || [];
+            const customFields = getActiveCustomFields();
+
             refreshColorDatalist();
+            applyBaseFieldsVisibility();
+            renderCustomFieldInputs();
+
             const query = (document.getElementById('search-input').value || '').trim().toLowerCase();
 
-            // Filtrado
             const filteredRecords = records.filter(r => {
                 if (!query) return true;
-                const haystack = `${r.numArchivador} ${r.color || ''} ${r.anio} ${r.tipoDocumento} ${r.folioInicio} ${r.folioFin} ${r.fechaInicio} ${r.fechaFin}`.toLowerCase();
+                const customVals = customFields.map(f => (r.custom && r.custom[f.id]) || '').join(' ');
+                const haystack = `${r.numArchivador} ${r.color || ''} ${r.anio} ${r.tipoDocumento} ${r.folioInicio} ${r.folioFin} ${r.fechaInicio} ${r.fechaFin} ${customVals}`.toLowerCase();
                 return haystack.includes(query);
             });
 
@@ -488,7 +895,6 @@
                 return haystack.includes(query);
             });
 
-            // Años únicos presentes en registros u observaciones
             const yearsSet = new Set([
                 ...filteredRecords.map(r => String(r.anio || '').trim()),
                 ...filteredObs.map(o => String(o.anio || '').trim())
@@ -497,19 +903,18 @@
 
             const container = document.getElementById('tables-by-year-container');
             if (sortedYears.length === 0) {
-                container.innerHTML = `
-                    <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-slate-500 text-sm">
-                        No se encontraron registros ni observaciones para la búsqueda actual.
-                    </div>
-                `;
+                container.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-slate-500 text-sm">Sin archivadores registrados en esta jefatura. Agrega uno desde el formulario superior o sube un archivo CSV.</div>`;
             } else {
+                const customHeadersHTML = customFields.map(f => `<th class="px-3 py-3 text-center">${escapeHTML(f.label)}</th>`).join('');
+                const colSpanTotal = 7 + customFields.length;
+
                 container.innerHTML = sortedYears.map(year => {
                     const yRecords = filteredRecords.filter(r => String(r.anio || '').trim() === year).sort(sortByArchAndColor);
                     const yObs = filteredObs.filter(o => String(o.anio || '').trim() === year).sort(sortByArchAndColor);
                     const totalFoliosYear = yRecords.reduce((acc, r) => acc + (parseInt(r.folios, 10) || 0), 0);
 
                     const rowsHTML = yRecords.length === 0
-                        ? `<tr><td colspan="7" class="px-4 py-6 text-center text-xs text-slate-400 italic">Sin archivadores registrados para el año ${escapeHTML(year)}.</td></tr>`
+                        ? `<tr><td colspan="${colSpanTotal}" class="px-4 py-6 text-center text-xs text-slate-400 italic">Sin archivadores registrados para el año ${escapeHTML(year)}.</td></tr>`
                         : yRecords.map(r => {
                             const rango = (r.folioInicio || r.folioFin) ? `${escapeHTML(r.folioInicio || '1')} - ${escapeHTML(r.folioFin || '')}` : '-';
                             const fechas = (r.fechaInicio || r.fechaFin)
@@ -518,6 +923,7 @@
                             const colorBadge = r.color
                                 ? `<span class="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold text-white" style="background-color:${getColorHex(r.color)}">${escapeHTML(r.color)}</span>`
                                 : '';
+                            const customCellsHTML = customFields.map(f => `<td class="px-3 py-3 text-center text-slate-700 align-middle">${escapeHTML((r.custom && r.custom[f.id]) || '-')}</td>`).join('');
 
                             return `
                                 <tr class="border-t border-slate-100 hover:bg-blue-50/40 transition">
@@ -530,6 +936,7 @@
                                     <td class="px-3 py-3 text-center font-medium text-slate-700 align-middle whitespace-nowrap">${rango}</td>
                                     <td class="px-3 py-3 text-center text-xs text-slate-700 align-middle whitespace-nowrap">${fechas}</td>
                                     <td class="px-3 py-3 text-center font-bold text-emerald-700 align-middle">${r.folios ? r.folios : '-'}</td>
+                                    ${customCellsHTML}
                                     <td class="px-3 py-3 text-center align-middle no-print">
                                         <div class="flex items-center justify-center gap-1.5">
                                             <button type="button" onclick="editRecord('${r.id}')" title="Editar archivador"
@@ -581,7 +988,6 @@
                                 <h2 class="text-base font-extrabold text-junin-900 uppercase tracking-wide">AÑO ${escapeHTML(year)}</h2>
                                 <span class="text-xs font-semibold text-slate-600">${yRecords.length} registro(s) | ${totalFoliosYear} folio(s)</span>
                             </div>
-
                             <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
                                 <div class="overflow-x-auto">
                                     <table class="w-full text-sm border-collapse min-w-[680px]">
@@ -593,6 +999,7 @@
                                                 <th class="px-3 py-3 text-center w-36">Correlativo Numérico<br>(001-NN)</th>
                                                 <th class="px-3 py-3 text-center w-36">Fechas Extremas<br>(DD/MM/AAAA)</th>
                                                 <th class="px-3 py-3 text-center w-20">Folios</th>
+                                                ${customHeadersHTML}
                                                 <th class="px-3 py-3 text-center w-24 no-print">Acciones</th>
                                             </tr>
                                         </thead>
@@ -600,12 +1007,9 @@
                                     </table>
                                 </div>
                             </div>
-
                             <div id="obs-section-${escapeHTML(year)}" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
                                 <div class="flex items-center justify-between mb-3">
-                                    <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wide text-slate-800">
-                                        OBSERVACIONES — AÑO ${escapeHTML(year)}:
-                                    </h3>
+                                    <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wide text-slate-800">OBSERVACIONES — AÑO ${escapeHTML(year)}:</h3>
                                     <span class="text-xs text-slate-500 font-medium">${yObs.length} observación(es)</span>
                                 </div>
                                 ${obsHTML}
@@ -615,13 +1019,11 @@
                 }).join('');
             }
 
-            // Actualizar contadores globales
             document.getElementById('total-records-count').textContent = records.length;
             document.getElementById('total-folios-count').textContent = records.reduce((s, r) => s + (parseInt(r.folios, 10) || 0), 0);
             document.getElementById('total-obs-count').textContent = observations.length;
             document.getElementById('quick-obs-counter').textContent = `${observations.length} observación(es) registrada(s)`;
 
-            // Actualizar selector de observación rápida (ordenado por Año -> N° -> Color)
             const select = document.getElementById('quick-obs-record');
             const prevValue = select.value;
             const sortedForSelect = [...records].sort((a, b) => {
@@ -629,35 +1031,199 @@
                 if (yCmp !== 0) return yCmp;
                 return sortByArchAndColor(a, b);
             });
-
-            if (sortedForSelect.length === 0) {
-                select.innerHTML = `<option value="">Sin archivadores disponibles</option>`;
-            } else {
-                select.innerHTML = sortedForSelect.map(r => {
-                    const label = `Arch. ${formatArchLabel(r.numArchivador, r.color)} - ${r.anio}`;
-                    return `<option value="${r.id}">${escapeHTML(label)}</option>`;
-                }).join('');
-                if (prevValue && sortedForSelect.some(r => r.id === prevValue)) {
-                    select.value = prevValue;
-                }
-            }
+            select.innerHTML = sortedForSelect.length === 0
+                ? `<option value="">Sin archivadores disponibles</option>`
+                : sortedForSelect.map(r => `<option value="${r.id}">${escapeHTML(`Arch. ${formatArchLabel(r.numArchivador, r.color)} - ${r.anio}`)}</option>`).join('');
+            if (prevValue && sortedForSelect.some(r => r.id === prevValue)) select.value = prevValue;
         }
 
         // ==========================================
-        // 4. CRUD DE ARCHIVADORES Y COLORES
+        // 7. GESTIÓN DE CAMPOS DEL FORMULARIO
+        // ==========================================
+        function openFieldsModal() {
+            resetFieldForm();
+            renderCustomFieldsList();
+            document.getElementById('fields-modal').classList.remove('hidden');
+        }
+
+        function closeFieldsModal() {
+            document.getElementById('fields-modal').classList.add('hidden');
+        }
+
+        function resetFieldForm() {
+            document.getElementById('edit-field-id').value = '';
+            document.getElementById('field-label-input').value = '';
+            document.getElementById('field-type-input').value = 'text';
+            document.getElementById('btn-save-field').textContent = '+ Agregar';
+            document.getElementById('btn-cancel-field-edit').classList.add('hidden');
+        }
+
+        function renderCustomFieldsList() {
+            const baseList = document.getElementById('base-fields-list');
+            if (baseList) {
+                const hidden = getHiddenBaseFields();
+                baseList.innerHTML = BASE_FIELDS_DEF.map(f => {
+                    const isHidden = hidden.includes(f.key);
+                    const statusBadge = f.required
+                        ? `<span class="text-[10px] font-bold text-slate-400 px-2 py-0.5 rounded-full bg-slate-100">Obligatorio</span>`
+                        : isHidden
+                            ? `<button type="button" onclick="restoreBaseField('${escapeHTML(f.key)}')" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold cursor-pointer">Restaurar</button>`
+                            : `<button type="button" onclick="removeBaseField('${escapeHTML(f.key)}')" title="Eliminar campo del formulario" class="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 cursor-pointer">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7h6m-7 0a1 1 0 011-1h4a1 1 0 011 1"/>
+                                    </svg>
+                               </button>`;
+                    return `
+                        <div class="flex items-center justify-between gap-2 bg-white border border-slate-200 rounded-xl px-3 py-2 ${isHidden ? 'opacity-60' : ''}">
+                            <div>
+                                <p class="text-xs sm:text-sm font-bold text-slate-800 ${isHidden ? 'line-through' : ''}">${escapeHTML(f.label)}</p>
+                                <p class="text-[10px] text-slate-500">${isHidden ? 'Oculto en el formulario' : 'Campo base activo'}</p>
+                            </div>
+                            <div class="shrink-0">${statusBadge}</div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            const list = document.getElementById('custom-fields-list');
+            if (!list) return;
+            const fields = getActiveCustomFields();
+            if (fields.length === 0) {
+                list.innerHTML = `<p class="text-xs text-slate-400 italic text-center py-3">No hay campos personalizados aún.</p>`;
+                return;
+            }
+            const typeLabel = { text: 'Texto', number: 'Número', date: 'Fecha' };
+            list.innerHTML = fields.map(f => `
+                <div class="flex items-center justify-between gap-2 bg-white border border-slate-200 rounded-xl px-3 py-2">
+                    <div>
+                        <p class="text-xs sm:text-sm font-bold text-slate-800">${escapeHTML(f.label)}</p>
+                        <p class="text-[10px] text-slate-500">Tipo: ${typeLabel[f.type] || 'Texto'}</p>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" onclick="editCustomField('${escapeHTML(f.id)}')" title="Editar campo"
+                            class="p-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-junin-700 cursor-pointer">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                            </svg>
+                        </button>
+                        <button type="button" onclick="deleteCustomField('${escapeHTML(f.id)}')" title="Eliminar campo"
+                            class="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 cursor-pointer">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7h6m-7 0a1 1 0 011-1h4a1 1 0 011 1"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function removeBaseField(key) {
+            const jef = getActiveJefatura();
+            if (!jef) return;
+            const def = BASE_FIELDS_DEF.find(f => f.key === key);
+            if (!def || def.required) return;
+            openConfirmModal(
+                '¿Eliminar campo del formulario?',
+                `Se ocultará el campo "${def.label}" del formulario de esta jefatura. Podrás restaurarlo cuando quieras desde aquí.`,
+                () => {
+                    if (!Array.isArray(jef.hiddenBaseFields)) jef.hiddenBaseFields = [];
+                    if (!jef.hiddenBaseFields.includes(key)) jef.hiddenBaseFields.push(key);
+                    saveData();
+                    renderCustomFieldsList();
+                    renderDetailView();
+                    showToast(`Campo "${def.label}" retirado del formulario.`, 'info');
+                }
+            );
+        }
+
+        function restoreBaseField(key) {
+            const jef = getActiveJefatura();
+            if (!jef) return;
+            jef.hiddenBaseFields = getHiddenBaseFields().filter(k => k !== key);
+            saveData();
+            renderCustomFieldsList();
+            renderDetailView();
+            showToast('Campo restaurado en el formulario.');
+        }
+
+        function editCustomField(id) {
+            const f = getActiveCustomFields().find(item => item.id === id);
+            if (!f) return;
+            document.getElementById('edit-field-id').value = f.id;
+            document.getElementById('field-label-input').value = f.label;
+            document.getElementById('field-type-input').value = f.type || 'text';
+            document.getElementById('btn-save-field').textContent = 'Actualizar';
+            document.getElementById('btn-cancel-field-edit').classList.remove('hidden');
+        }
+
+        function deleteCustomField(id) {
+            const jef = getActiveJefatura();
+            if (!jef) return;
+            const field = getActiveCustomFields().find(f => f.id === id);
+            if (!field) return;
+            openConfirmModal(
+                '¿Eliminar campo personalizado?',
+                `Se eliminará el campo "${field.label}" del formulario y de todos los registros de esta jefatura.`,
+                () => {
+                    jef.customFields = getActiveCustomFields().filter(f => f.id !== id);
+                    (jef.records || []).forEach(r => {
+                        if (r.custom && r.custom[id] !== undefined) delete r.custom[id];
+                    });
+                    resetFieldForm();
+                    saveData();
+                    renderCustomFieldsList();
+                    renderDetailView();
+                    showToast('Campo eliminado del formulario.', 'info');
+                }
+            );
+        }
+
+        document.getElementById('btn-manage-fields').addEventListener('click', openFieldsModal);
+        document.getElementById('btn-close-fields-modal').addEventListener('click', closeFieldsModal);
+        document.getElementById('btn-done-fields-modal').addEventListener('click', closeFieldsModal);
+        document.getElementById('btn-cancel-field-edit').addEventListener('click', resetFieldForm);
+
+        document.getElementById('btn-save-field').addEventListener('click', () => {
+            const jef = getActiveJefatura();
+            if (!jef) return;
+            const editId = document.getElementById('edit-field-id').value;
+            const label = document.getElementById('field-label-input').value.trim();
+            const type = document.getElementById('field-type-input').value;
+            if (!label) {
+                showToast('Escribe el nombre del campo.', 'error');
+                return;
+            }
+            if (!Array.isArray(jef.customFields)) jef.customFields = [];
+            if (editId) {
+                const idx = jef.customFields.findIndex(f => f.id === editId);
+                if (idx !== -1) {
+                    jef.customFields[idx].label = label;
+                    jef.customFields[idx].type = type;
+                    showToast('Campo actualizado.');
+                }
+            } else {
+                jef.customFields.push({ id: generateId('cf'), label, type });
+                showToast(`Campo "${label}" agregado al formulario.`);
+            }
+            resetFieldForm();
+            saveData();
+            renderCustomFieldsList();
+            renderDetailView();
+        });
+
+        // ==========================================
+        // 8. CRUD DE ARCHIVADORES Y COLORES
         // ==========================================
         document.getElementById('btnAgregarColor').addEventListener('click', () => {
             const nameInput = document.getElementById('nuevoColorNombre');
             const hexInput = document.getElementById('nuevoColorHex');
             const msg = document.getElementById('colorMsg');
             const name = nameInput.value.trim();
-
             if (!name) {
                 showToast('Escribe el nombre del color de jefatura.', 'error');
                 return;
             }
-            const exists = customColors.some(c => c.name.toLowerCase() === name.toLowerCase());
-            if (!exists) {
+            if (!customColors.some(c => c.name.toLowerCase() === name.toLowerCase())) {
                 customColors.push({ name, hex: hexInput.value });
                 saveData();
                 refreshColorDatalist();
@@ -669,7 +1235,6 @@
             setTimeout(() => msg.classList.add('hidden'), 2500);
         });
 
-        // Auto-cálculo de folios cuando cambian inicio y fin
         function autoCalcFolios() {
             const ini = parseInt(document.getElementById('folioInicio').value, 10);
             const fin = parseInt(document.getElementById('folioFin').value, 10);
@@ -683,6 +1248,8 @@
 
         document.getElementById('record-form').addEventListener('submit', e => {
             e.preventDefault();
+            const jef = getActiveJefatura();
+            if (!jef) return;
             const editId = document.getElementById('edit-record-id').value;
             const numArchivador = document.getElementById('numArchivador').value.trim();
             const color = document.getElementById('colorArchivador').value.trim();
@@ -698,29 +1265,36 @@
                 showToast('Completa el N° de Archivador y el Año.', 'error');
                 return;
             }
-
             if (color && !customColors.some(c => c.name.toLowerCase() === color.toLowerCase())) {
                 customColors.push({ name: color, hex: '#475569' });
             }
 
+            const custom = {};
+            getActiveCustomFields().forEach(f => {
+                const el = document.getElementById(`cf_${f.id}`);
+                if (el) custom[f.id] = el.value.trim();
+            });
+
             if (editId) {
-                const idx = records.findIndex(r => r.id === editId);
+                const idx = jef.records.findIndex(r => r.id === editId);
                 if (idx !== -1) {
-                    records[idx] = { id: editId, numArchivador, color, anio, tipoDocumento, folioInicio, folioFin, fechaInicio, fechaFin, folios };
+                    jef.records[idx] = { id: editId, numArchivador, color, anio, tipoDocumento, folioInicio, folioFin, fechaInicio, fechaFin, folios, custom };
                     showToast('Archivador actualizado correctamente.');
                 }
             } else {
-                records.push({ id: generateId('rec'), numArchivador, color, anio, tipoDocumento, folioInicio, folioFin, fechaInicio, fechaFin, folios });
+                jef.records.push({ id: generateId('rec'), numArchivador, color, anio, tipoDocumento, folioInicio, folioFin, fechaInicio, fechaFin, folios, custom });
                 showToast('Archivador registrado correctamente.');
             }
 
             resetForm();
             saveData();
-            renderAll();
+            renderDetailView();
         });
 
         function editRecord(id) {
-            const r = records.find(item => item.id === id);
+            const jef = getActiveJefatura();
+            if (!jef) return;
+            const r = jef.records.find(item => item.id === id);
             if (!r) return;
             document.getElementById('edit-record-id').value = r.id;
             document.getElementById('numArchivador').value = r.numArchivador;
@@ -732,6 +1306,10 @@
             document.getElementById('fechaInicio').value = r.fechaInicio;
             document.getElementById('fechaFin').value = r.fechaFin;
             document.getElementById('folios').value = r.folios || '';
+            getActiveCustomFields().forEach(f => {
+                const el = document.getElementById(`cf_${f.id}`);
+                if (el) el.value = (r.custom && r.custom[f.id]) || '';
+            });
             document.getElementById('form-title').textContent = `Editando Archivador ${formatArchLabel(r.numArchivador, r.color)} (${r.anio})`;
             document.getElementById('btn-submit-record').textContent = 'Actualizar Archivador';
             document.getElementById('btn-cancel-edit').classList.remove('hidden');
@@ -739,10 +1317,20 @@
         }
 
         function deleteRecord(id) {
-            records = records.filter(r => r.id !== id);
-            saveData();
-            renderAll();
-            showToast('Archivador eliminado.', 'info');
+            const jef = getActiveJefatura();
+            if (!jef) return;
+            const r = jef.records.find(item => item.id === id);
+            if (!r) return;
+            openConfirmModal(
+                '¿Eliminar archivador?',
+                `Se eliminará el Archivador ${formatArchLabel(r.numArchivador, r.color)} (${r.anio}) de esta tabla.`,
+                () => {
+                    jef.records = jef.records.filter(item => item.id !== id);
+                    saveData();
+                    renderDetailView();
+                    showToast('Archivador eliminado.', 'info');
+                }
+            );
         }
 
         function resetForm() {
@@ -755,26 +1343,21 @@
         document.getElementById('btn-cancel-edit').addEventListener('click', resetForm);
 
         // ==========================================
-        // 5. CRUD DE OBSERVACIONES
+        // 9. CRUD DE OBSERVACIONES
         // ==========================================
         document.getElementById('btn-quick-obs-add').addEventListener('click', () => {
+            const jef = getActiveJefatura();
+            if (!jef) return;
             const recordId = document.getElementById('quick-obs-record').value;
             const textInput = document.getElementById('quick-obs-text');
             const text = textInput.value.trim();
-
-            if (!recordId) {
-                showToast('Selecciona un archivador primero.', 'error');
-                return;
-            }
-            if (!text) {
-                showToast('Escribe el detalle de la observación.', 'error');
-                return;
-            }
-            const rec = records.find(r => r.id === recordId);
+            if (!recordId) return showToast('Selecciona un archivador primero.', 'error');
+            if (!text) return showToast('Escribe el detalle de la observación.', 'error');
+            const rec = jef.records.find(r => r.id === recordId);
             if (!rec) return;
 
             const year = String(rec.anio).trim();
-            observations.push({
+            jef.observations.push({
                 id: generateId('obs'),
                 numArchivador: String(rec.numArchivador).trim(),
                 color: String(rec.color || '').trim(),
@@ -783,15 +1366,16 @@
             });
             textInput.value = '';
             saveData();
-            renderAll();
+            renderDetailView();
             showToast(`Observación agregada al Año ${year}.`);
-
-            const targetSection = document.getElementById(`obs-section-${year}`);
-            if (targetSection) targetSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            const target = document.getElementById(`obs-section-${year}`);
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
         });
 
         function openEditObsModal(id) {
-            const obs = observations.find(o => o.id === id);
+            const jef = getActiveJefatura();
+            if (!jef) return;
+            const obs = jef.observations.find(o => o.id === id);
             if (!obs) return;
             document.getElementById('edit-obs-id').value = obs.id;
             document.getElementById('edit-obs-num').value = obs.numArchivador;
@@ -800,7 +1384,6 @@
             document.getElementById('edit-obs-text').value = obs.text;
             document.getElementById('edit-obs-modal').classList.remove('hidden');
         }
-
         function closeEditObsModal() {
             document.getElementById('edit-obs-modal').classList.add('hidden');
         }
@@ -808,44 +1391,205 @@
         document.getElementById('btn-cancel-edit-obs').addEventListener('click', closeEditObsModal);
 
         document.getElementById('btn-save-edit-obs').addEventListener('click', () => {
+            const jef = getActiveJefatura();
+            if (!jef) return;
             const id = document.getElementById('edit-obs-id').value;
             const numArchivador = document.getElementById('edit-obs-num').value.trim();
             const anio = String(document.getElementById('edit-obs-year').value).trim();
             const color = document.getElementById('edit-obs-color').value.trim();
             const text = document.getElementById('edit-obs-text').value.trim();
-
-            if (!numArchivador || !anio || !text) {
-                showToast('Completa N° de archivador, año y observación.', 'error');
-                return;
-            }
-            const idx = observations.findIndex(o => o.id === id);
+            if (!numArchivador || !anio || !text) return showToast('Completa N° de archivador, año y observación.', 'error');
+            const idx = jef.observations.findIndex(o => o.id === id);
             if (idx !== -1) {
-                observations[idx] = { id, numArchivador, color, anio, text };
+                jef.observations[idx] = { id, numArchivador, color, anio, text };
                 saveData();
-                renderAll();
+                renderDetailView();
                 closeEditObsModal();
                 showToast(`Observación actualizada en Año ${anio}.`);
             }
         });
 
         function deleteObservation(id) {
-            observations = observations.filter(o => o.id !== id);
-            saveData();
-            renderAll();
-            showToast('Observación eliminada.', 'info');
+            const jef = getActiveJefatura();
+            if (!jef) return;
+            const obs = jef.observations.find(o => o.id === id);
+            if (!obs) return;
+            openConfirmModal(
+                '¿Eliminar observación?',
+                `Se eliminará la observación del Archivador ${formatArchLabel(obs.numArchivador, obs.color)} (${obs.anio}).`,
+                () => {
+                    jef.observations = jef.observations.filter(o => o.id !== id);
+                    saveData();
+                    renderDetailView();
+                    showToast('Observación eliminada.', 'info');
+                }
+            );
         }
 
         // ==========================================
-        // 6. PDF HORIZONTAL Y COMPARTIR POR WHATSAPP
+        // 10. EXPORTAR E IMPORTAR CSV (CON CAMPOS EXTRA)
+        // ==========================================
+        function csvEscape(val) {
+            const s = String(val ?? '');
+            return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+        }
+
+        function parseCSVLine(line) {
+            const result = [];
+            let cur = '';
+            let inQuotes = false;
+            for (let i = 0; i < line.length; i++) {
+                const ch = line[i];
+                if (inQuotes) {
+                    if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+                    else if (ch === '"') inQuotes = false;
+                    else cur += ch;
+                } else {
+                    if (ch === '"') inQuotes = true;
+                    else if (ch === ',') { result.push(cur); cur = ''; }
+                    else cur += ch;
+                }
+            }
+            result.push(cur);
+            return result;
+        }
+
+        function exportJefaturaCSV() {
+            const jef = getActiveJefatura();
+            if (!jef) return;
+            const customFields = getActiveCustomFields();
+            const headers = ['SECCION', 'NUM_ARCHIVADOR', 'COLOR', 'ANIO', 'TIPO_DOCUMENTO', 'FOLIO_INICIO', 'FOLIO_FIN', 'FECHA_INICIO', 'FECHA_FIN', 'FOLIOS', 'OBSERVACION', ...customFields.map(f => `EXTRA:${f.label}`)];
+            const lines = [headers.map(csvEscape).join(',')];
+
+            (jef.records || []).forEach(r => {
+                lines.push([
+                    'REGISTRO', r.numArchivador, r.color || '', r.anio, r.tipoDocumento || '',
+                    r.folioInicio || '', r.folioFin || '', r.fechaInicio || '', r.fechaFin || '',
+                    r.folios || 0, '',
+                    ...customFields.map(f => (r.custom && r.custom[f.id]) || '')
+                ].map(csvEscape).join(','));
+            });
+            (jef.observations || []).forEach(o => {
+                lines.push([
+                    'OBSERVACION', o.numArchivador, o.color || '', o.anio, '', '', '', '', '', '', o.text || '',
+                    ...customFields.map(() => '')
+                ].map(csvEscape).join(','));
+            });
+
+            const safeName = jef.name.replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑ_-]+/g, '_');
+            const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `Archivadores_${safeName}.csv`;
+            a.click();
+            URL.revokeObjectURL(a.href);
+            showToast('CSV exportado correctamente.');
+        }
+
+        function importJefaturaCSV(file) {
+            const jef = getActiveJefatura();
+            if (!jef || !file) return;
+            const reader = new FileReader();
+            reader.onload = e => {
+                try {
+                    const text = String(e.target.result || '').replace(/^\uFEFF/, '');
+                    const rawLines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
+                    if (rawLines.length < 2) {
+                        showToast('El archivo CSV está vacío o no tiene datos.', 'error');
+                        return;
+                    }
+                    const headerCols = parseCSVLine(rawLines[0]).map(h => h.trim());
+                    if (!Array.isArray(jef.customFields)) jef.customFields = [];
+                    const extraMap = [];
+                    headerCols.forEach((col, idx) => {
+                        if (col.startsWith('EXTRA:')) {
+                            const label = col.slice(6).trim();
+                            if (!label) return;
+                            let found = jef.customFields.find(f => f.label.toLowerCase() === label.toLowerCase());
+                            if (!found) {
+                                found = { id: generateId('cf'), label, type: 'text' };
+                                jef.customFields.push(found);
+                            }
+                            extraMap.push({ colIdx: idx, fieldId: found.id });
+                        }
+                    });
+
+                    const newRecords = [];
+                    const newObs = [];
+                    for (let i = 1; i < rawLines.length; i++) {
+                        const cols = parseCSVLine(rawLines[i]);
+                        const seccion = (cols[0] || '').trim().toUpperCase();
+                        const numArchivador = (cols[1] || '').trim();
+                        const color = (cols[2] || '').trim();
+                        const anio = (cols[3] || '').trim();
+                        if (!numArchivador || !anio) continue;
+                        if (seccion === 'OBSERVACION') {
+                            const obsText = (cols[10] || '').trim();
+                            if (obsText) newObs.push({ id: generateId('obs'), numArchivador, color, anio, text: obsText });
+                        } else {
+                            const custom = {};
+                            extraMap.forEach(m => { custom[m.fieldId] = (cols[m.colIdx] || '').trim(); });
+                            newRecords.push({
+                                id: generateId('rec'),
+                                numArchivador,
+                                color,
+                                anio,
+                                tipoDocumento: (cols[4] || '').trim(),
+                                folioInicio: (cols[5] || '').trim(),
+                                folioFin: (cols[6] || '').trim(),
+                                fechaInicio: (cols[7] || '').trim(),
+                                fechaFin: (cols[8] || '').trim(),
+                                folios: parseInt(cols[9], 10) || 0,
+                                custom
+                            });
+                        }
+                    }
+
+                    if (newRecords.length === 0 && newObs.length === 0) {
+                        showToast('No se encontraron registros válidos en el CSV.', 'error');
+                        return;
+                    }
+                    jef.records = newRecords;
+                    jef.observations = newObs;
+                    saveData();
+                    renderDetailView();
+                    showToast(`CSV cargado: ${newRecords.length} registro(s) y ${newObs.length} observación(es).`);
+                } catch (err) {
+                    showToast('Error al procesar el archivo CSV.', 'error');
+                }
+            };
+            reader.readAsText(file, 'UTF-8');
+        }
+
+        document.getElementById('btn-export-csv').addEventListener('click', exportJefaturaCSV);
+        document.getElementById('btn-import-csv').addEventListener('click', () => {
+            const input = document.getElementById('csv-file-input');
+            input.value = '';
+            input.click();
+        });
+        document.getElementById('csv-file-input').addEventListener('change', e => {
+            const file = e.target.files && e.target.files[0];
+            if (file) importJefaturaCSV(file);
+        });
+
+        // ==========================================
+        // 11. PDF HORIZONTAL Y WHATSAPP
         // ==========================================
         function buildHorizontalPDF() {
+            const jef = getActiveJefatura();
+            const records = jef ? jef.records : [];
+            const observations = jef ? jef.observations : [];
+            const jefName = jef ? jef.name : '';
+            const customFields = getActiveCustomFields();
+
             const { jsPDF } = window.jspdf;
             const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
-
             const years = Array.from(new Set([
                 ...records.map(r => String(r.anio).trim()),
                 ...observations.map(o => String(o.anio).trim())
             ])).filter(Boolean).sort((a, b) => a.localeCompare(b, 'es', { numeric: true }));
+
+            const headRow = ['N° DE ARCHIVADOR', 'AÑO', 'TIPO DE DOCUMENTO', 'CORRELATIVO (001-NN)', 'FECHAS EXTREMAS', 'FOLIOS', ...customFields.map(f => f.label.toUpperCase())];
 
             years.forEach((year, index) => {
                 if (index > 0) doc.addPage();
@@ -854,31 +1598,25 @@
 
                 doc.setFontSize(11);
                 doc.setFont('helvetica', 'bold');
-                doc.text('GOBIERNO REGIONAL DE JUNÍN', 14, 14);
+                doc.text(`GOBIERNO REGIONAL DE JUNÍN — ${jefName.toUpperCase()}`, 14, 14);
                 doc.setFontSize(13);
                 doc.text(`REGISTRO DE TRANSFERENCIA DE ARCHIVADORES — AÑO ${year}`, 14, 21);
 
                 doc.autoTable({
                     startY: 26,
-                    head: [['N° DE ARCHIVADOR', 'AÑO', 'TIPO DE DOCUMENTO', 'CORRELATIVO (001-NN)', 'FECHAS EXTREMAS', 'FOLIOS']],
+                    head: [headRow],
                     body: yRecords.map(r => [
                         formatArchLabel(r.numArchivador, r.color),
                         r.anio,
                         r.tipoDocumento || '(Vacío)',
                         (r.folioInicio || r.folioFin) ? `${r.folioInicio || '1'} - ${r.folioFin || ''}` : '-',
                         (r.fechaInicio || r.fechaFin) ? `${r.fechaInicio || '-'} / ${r.fechaFin || '-'}` : '-',
-                        r.folios ? String(r.folios) : '-'
+                        r.folios ? String(r.folios) : '-',
+                        ...customFields.map(f => (r.custom && r.custom[f.id]) || '-')
                     ]),
                     theme: 'grid',
                     headStyles: { fillColor: [30, 58, 138], textColor: 255, fontSize: 8, halign: 'center' },
-                    bodyStyles: { fontSize: 8, textColor: 30 },
-                    columnStyles: {
-                        0: { halign: 'center', fontStyle: 'bold', cellWidth: 32 },
-                        1: { halign: 'center', cellWidth: 16 },
-                        3: { halign: 'center', cellWidth: 34 },
-                        4: { halign: 'center', cellWidth: 42 },
-                        5: { halign: 'center', fontStyle: 'bold', cellWidth: 18 }
-                    }
+                    bodyStyles: { fontSize: 8, textColor: 30 }
                 });
 
                 let nextY = doc.lastAutoTable.finalY + 8;
@@ -895,30 +1633,27 @@
                     yObs.forEach(o => {
                         const line = `• [Arch. ${formatArchLabel(o.numArchivador, o.color)} - ${o.anio}] ${o.text}`;
                         const split = doc.splitTextToSize(line, 268);
-                        if (nextY + split.length * 4.5 > 198) {
-                            doc.addPage();
-                            nextY = 16;
-                        }
+                        if (nextY + split.length * 4.5 > 198) { doc.addPage(); nextY = 16; }
                         doc.text(split, 14, nextY);
                         nextY += split.length * 4.5 + 1;
                     });
                 }
             });
-
             return doc;
         }
 
         document.getElementById('btn-share-whatsapp').addEventListener('click', async () => {
             try {
+                const jef = getActiveJefatura();
                 const doc = buildHorizontalPDF();
-                const fileName = 'Transferencia_Archivadores_GRJ.pdf';
+                const safeName = (jef?.name || 'GRJ').replace(/[^a-zA-Z0-9_-]+/g, '_');
+                const fileName = `Transferencia_${safeName}.pdf`;
                 const pdfBlob = doc.output('blob');
                 const pdfFile = new File([pdfBlob], fileName, { type: 'application/pdf' });
-
                 if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
                     await navigator.share({
-                        title: 'Registro de Transferencia de Archivadores - GRJ',
-                        text: 'Adjunto el Registro de Transferencia de Archivadores en formato PDF horizontal.',
+                        title: `Registro de Transferencia - ${jef?.name || 'GRJ'}`,
+                        text: `Adjunto el Registro de Transferencia de Archivadores (${jef?.name || 'GRJ'}) en PDF horizontal.`,
                         files: [pdfFile]
                     });
                 } else {
@@ -926,16 +1661,20 @@
                     showToast('PDF descargado. Adjúntalo en WhatsApp.', 'info');
                 }
             } catch (e) {
-                if (e.name !== 'AbortError') {
-                    showToast('No se pudo compartir el PDF. Se intentará descargar.', 'error');
-                }
+                if (e.name !== 'AbortError') showToast('No se pudo compartir el PDF.', 'error');
             }
         });
 
         // ==========================================
-        // 7. VISTA PREVIA Y DESCARGA HORIZONTAL
+        // 12. VISTA PREVIA Y DESCARGA HORIZONTAL
         // ==========================================
         function buildPrintableHTML() {
+            const jef = getActiveJefatura();
+            const records = jef ? jef.records : [];
+            const observations = jef ? jef.observations : [];
+            const jefName = jef ? jef.name : '';
+            const customFields = getActiveCustomFields();
+
             const years = Array.from(new Set([
                 ...records.map(r => String(r.anio).trim()),
                 ...observations.map(o => String(o.anio).trim())
@@ -946,7 +1685,7 @@
                 const yObs = observations.filter(o => String(o.anio).trim() === year).sort(sortByArchAndColor);
                 return `
                     <div style="page-break-after: always; margin-bottom: 24px;">
-                        <h3 style="margin:0 0 4px; font-size:12px; color:#475569;">GOBIERNO REGIONAL DE JUNÍN</h3>
+                        <h3 style="margin:0 0 4px; font-size:12px; color:#475569;">GOBIERNO REGIONAL DE JUNÍN — ${escapeHTML(jefName)}</h3>
                         <h2 style="margin:0 0 10px; font-size:16px; color:#0f2557;">REGISTRO DE TRANSFERENCIA DE ARCHIVADORES — AÑO ${escapeHTML(year)}</h2>
                         <table style="width:100%; border-collapse:collapse; font-size:11px;">
                             <thead>
@@ -957,6 +1696,7 @@
                                     <th style="border:1px solid #cbd5e1; padding:6px;">CORRELATIVO (001-NN)</th>
                                     <th style="border:1px solid #cbd5e1; padding:6px;">FECHAS EXTREMAS</th>
                                     <th style="border:1px solid #cbd5e1; padding:6px;">FOLIOS</th>
+                                    ${customFields.map(f => `<th style="border:1px solid #cbd5e1; padding:6px;">${escapeHTML(f.label.toUpperCase())}</th>`).join('')}
                                 </tr>
                             </thead>
                             <tbody>
@@ -968,6 +1708,7 @@
                                         <td style="border:1px solid #cbd5e1; padding:6px; text-align:center;">${(r.folioInicio || r.folioFin) ? `${escapeHTML(r.folioInicio || '1')} - ${escapeHTML(r.folioFin || '')}` : '-'}</td>
                                         <td style="border:1px solid #cbd5e1; padding:6px; text-align:center;">${(r.fechaInicio || r.fechaFin) ? `${escapeHTML(r.fechaInicio || '-')} / ${escapeHTML(r.fechaFin || '-')}` : '-'}</td>
                                         <td style="border:1px solid #cbd5e1; padding:6px; text-align:center; font-weight:bold;">${r.folios || '-'}</td>
+                                        ${customFields.map(f => `<td style="border:1px solid #cbd5e1; padding:6px; text-align:center;">${escapeHTML((r.custom && r.custom[f.id]) || '-')}</td>`).join('')}
                                     </tr>
                                 `).join('')}
                             </tbody>
@@ -985,6 +1726,8 @@
         }
 
         document.getElementById('btn-open-preview').addEventListener('click', () => {
+            const jef = getActiveJefatura();
+            document.getElementById('preview-jefatura-label').textContent = `${jef?.name || ''} — Tablas y observaciones por año.`;
             document.getElementById('preview-content').innerHTML = buildPrintableHTML();
             document.getElementById('preview-modal').classList.remove('hidden');
         });
@@ -993,28 +1736,26 @@
         });
         document.getElementById('btn-print-preview').addEventListener('click', () => window.print());
         document.getElementById('btn-download-html').addEventListener('click', () => {
-            const fullDoc = `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Transferencia de Archivadores</title><style>@page{size:landscape;margin:10mm;}body{font-family:Arial,sans-serif;}</style></head><body>${buildPrintableHTML()}</body></html>`;
+            const jef = getActiveJefatura();
+            const safeName = (jef?.name || 'Transferencia').replace(/[^a-zA-Z0-9_-]+/g, '_');
+            const fullDoc = `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Transferencia - ${escapeHTML(jef?.name || '')}</title><style>@page{size:landscape;margin:10mm;}body{font-family:Arial,sans-serif;}</style></head><body>${buildPrintableHTML()}</body></html>`;
             const blob = new Blob([fullDoc], { type: 'text/html;charset=utf-8' });
             const a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
-            a.download = 'Transferencia_Archivadores_Horizontal.html';
+            a.download = `Transferencia_${safeName}_Horizontal.html`;
             a.click();
             URL.revokeObjectURL(a.href);
         });
 
-        // Buscador y restaurar ejemplos
-        document.getElementById('search-input').addEventListener('input', renderAll);
-        document.getElementById('btn-reset-demo').addEventListener('click', () => {
-            records = JSON.parse(JSON.stringify(SAMPLE_RECORDS));
-            observations = JSON.parse(JSON.stringify(SAMPLE_OBSERVATIONS));
-            customColors = JSON.parse(JSON.stringify(DEFAULT_COLORS));
-            saveData();
-            renderAll();
-            showToast('Datos de ejemplo restaurados.');
-        });
+        document.getElementById('search-input').addEventListener('input', renderDetailView);
 
         // Inicialización
-        window.onload = renderAll;
+        window.onload = () => {
+            showHomeView();
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            }
+        };
     </script>
 </body>
 </html>
