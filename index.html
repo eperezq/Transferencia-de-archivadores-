@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -70,6 +70,13 @@
 
             <!-- Acciones principales -->
             <div class="flex flex-wrap items-center gap-2">
+                <button type="button" id="btn-export-csv"
+                    class="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    </svg>
+                    <span>Exportar CSV</span>
+                </button>
                 <button type="button" id="btn-share-whatsapp"
                     class="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer">
                     <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
@@ -272,7 +279,7 @@
     </footer>
 
     <!-- Modal para editar observación -->
-    <div id="edit-obs-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div id="edit-obs-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
         <div class="bg-white rounded-2xl shadow-xl w-full max-w-md p-5 space-y-4">
             <div class="flex items-center justify-between">
                 <h3 class="text-base font-bold text-junin-900">Editar Observación</h3>
@@ -308,7 +315,7 @@
     </div>
 
     <!-- Modal de Vista Previa / Descarga Horizontal -->
-    <div id="preview-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div id="preview-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4 no-print">
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-5xl max-h-[90vh] flex flex-col overflow-hidden">
             <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-slate-50">
                 <div>
@@ -442,6 +449,14 @@
             return String(str || '').replace(/[&<>"']/g, m => ({
                 '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
             }[m]));
+        }
+
+        function escapeCSV(val) {
+            const str = String(val ?? '');
+            if (/[",\n\r]/.test(str)) {
+                return `"${str.replace(/"/g, '""')}"`;
+            }
+            return str;
         }
 
         function formatArchLabel(num, color) {
@@ -836,7 +851,94 @@
         }
 
         // ==========================================
-        // 6. PDF HORIZONTAL Y COMPARTIR POR WHATSAPP
+        // 6. EXPORTAR CSV (UTF-8 CON BOM PARA EXCEL)
+        // ==========================================
+        function exportToCSV() {
+            try {
+                const headers = [
+                    'SECCION',
+                    'NUM_ARCHIVADOR',
+                    'COLOR_JEFATURA',
+                    'ANIO',
+                    'TIPO_DOCUMENTO',
+                    'FOLIO_INICIO',
+                    'FOLIO_FIN',
+                    'FECHA_INICIO',
+                    'FECHA_FIN',
+                    'FOLIOS',
+                    'OBSERVACION'
+                ];
+
+                const rows = [];
+
+                // Ordenar registros por Año -> N° Archivador -> Color
+                const sortedRecords = [...records].sort((a, b) => {
+                    const yCmp = String(a.anio || '').localeCompare(String(b.anio || ''), 'es', { numeric: true });
+                    if (yCmp !== 0) return yCmp;
+                    return sortByArchAndColor(a, b);
+                });
+
+                sortedRecords.forEach(r => {
+                    rows.push([
+                        'REGISTRO',
+                        r.numArchivador || '',
+                        r.color || '',
+                        r.anio || '',
+                        r.tipoDocumento || '',
+                        r.folioInicio || '',
+                        r.folioFin || '',
+                        r.fechaInicio || '',
+                        r.fechaFin || '',
+                        r.folios || 0,
+                        ''
+                    ].map(escapeCSV).join(','));
+                });
+
+                // Ordenar observaciones por Año -> N° Archivador -> Color
+                const sortedObs = [...observations].sort((a, b) => {
+                    const yCmp = String(a.anio || '').localeCompare(String(b.anio || ''), 'es', { numeric: true });
+                    if (yCmp !== 0) return yCmp;
+                    return sortByArchAndColor(a, b);
+                });
+
+                sortedObs.forEach(o => {
+                    rows.push([
+                        'OBSERVACION',
+                        o.numArchivador || '',
+                        o.color || '',
+                        o.anio || '',
+                        '',
+                        '',
+                        '',
+                        '',
+                        '',
+                        '',
+                        o.text || ''
+                    ].map(escapeCSV).join(','));
+                });
+
+                // Agregar BOM (\uFEFF) para que Excel reconozca tildes y eñes correctamente
+                const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\r\n');
+                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.setAttribute('href', url);
+                link.setAttribute('download', 'Archivadores_Jefatura_Principal_Registro_Base.csv');
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+
+                showToast('Archivo CSV exportado correctamente.');
+            } catch (e) {
+                showToast('Error al exportar el archivo CSV.', 'error');
+            }
+        }
+
+        document.getElementById('btn-export-csv').addEventListener('click', exportToCSV);
+
+        // ==========================================
+        // 7. PDF HORIZONTAL Y COMPARTIR POR WHATSAPP
         // ==========================================
         function buildHorizontalPDF() {
             const { jsPDF } = window.jspdf;
@@ -933,7 +1035,7 @@
         });
 
         // ==========================================
-        // 7. VISTA PREVIA Y DESCARGA HORIZONTAL
+        // 8. VISTA PREVIA Y DESCARGA HORIZONTAL
         // ==========================================
         function buildPrintableHTML() {
             const years = Array.from(new Set([
