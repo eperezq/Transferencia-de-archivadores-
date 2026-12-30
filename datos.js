@@ -1,5 +1,4 @@
 
-```javascript
 // ==========================================
 // DATOS INICIALES DEL PROYECTO (EXTERNOS)
 // Archivo: datos.js
@@ -64,4 +63,3 @@ window.SAMPLE_OBSERVATIONS = [
     { id: 'o26_14', numArchivador: '05', color: '', anio: '2026', text: 'Del 211 al 213: falta foliar el 212.' },
     { id: 'o26_15', numArchivador: '05', color: '', anio: '2026', text: 'Faltan folios 247-248-249.' }
 ];
-```
