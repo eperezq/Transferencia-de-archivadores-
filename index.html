@@ -114,7 +114,13 @@
                         <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
                     </svg>
                 </div>
-                <p class="text-xs text-slate-500">Selecciona una jefatura para ver o editar su tabla de transferencia.</p>
+                <div class="flex flex-wrap items-center gap-3">
+                    <p class="text-xs text-slate-500">Selecciona una jefatura para ver o editar su tabla de transferencia.</p>
+                    <button type="button" id="btn-reload-datosjs"
+                        class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold transition cursor-pointer">
+                        ↻ Cargar datos.js
+                    </button>
+                </div>
             </section>
 
             <!-- Grid de tarjetas de Jefaturas -->
@@ -577,6 +583,39 @@
             ];
             try { localStorage.setItem(STORAGE_JEFATURAS_KEY, JSON.stringify(initial)); } catch (e) {}
             return initial;
+        }
+
+        function reloadFromDatosJS() {
+            if (!Array.isArray(window.SAMPLE_RECORDS) || !Array.isArray(window.SAMPLE_OBSERVATIONS)) {
+                showToast('No se encontró datos.js en la misma carpeta que index.html.', 'error');
+                return;
+            }
+            openConfirmModal(
+                '¿Cargar datos desde datos.js?',
+                'Se reemplazará la Jefatura Principal (o se creará) con los registros y observaciones de ejemplo de datos.js.',
+                () => {
+                    const idx = jefaturas.findIndex(j => j.id === 'jef_principal');
+                    const baseJef = {
+                        id: 'jef_principal',
+                        name: 'Jefatura Principal (Registro Base)',
+                        description: 'Registros iniciales de transferencia 2025 - 2026',
+                        customFields: [],
+                        hiddenBaseFields: [],
+                        records: JSON.parse(JSON.stringify(window.SAMPLE_RECORDS)),
+                        observations: JSON.parse(JSON.stringify(window.SAMPLE_OBSERVATIONS))
+                    };
+                    if (idx !== -1) jefaturas[idx] = baseJef;
+                    else jefaturas.unshift(baseJef);
+
+                    if (Array.isArray(window.DEFAULT_COLORS) && window.DEFAULT_COLORS.length > 0) {
+                        customColors = JSON.parse(JSON.stringify(window.DEFAULT_COLORS));
+                    }
+                    saveData();
+                    renderHomeView();
+                    showToast(`Datos cargados: ${baseJef.records.length} registro(s) y ${baseJef.observations.length} observación(es).`);
+                },
+                'Sí, cargar'
+            );
         }
 
         function saveData() {
@@ -1748,6 +1787,7 @@
         });
 
         document.getElementById('search-input').addEventListener('input', renderDetailView);
+        document.getElementById('btn-reload-datosjs').addEventListener('click', reloadFromDatosJS);
 
         // Inicialización
         window.onload = () => {
