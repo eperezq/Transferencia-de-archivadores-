@@ -14,6 +14,8 @@
     <!-- jsPDF y AutoTable para generar PDF horizontal real -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+    <!-- docx para generar archivos .docx reales compatibles con Word y Android -->
+    <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
     <link rel="manifest" href="./manifest.json">
     <meta name="theme-color" content="#0f2557">
     <script>
@@ -72,15 +74,21 @@
                         <h1 class="text-lg sm:text-2xl font-extrabold leading-tight">Proyecto: Transferencia de Archivadores</h1>
                     </div>
                 </div>
-                <button type="button" id="btn-new-jefatura"
-                    class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-bold shadow-sm transition cursor-pointer">
-                    <span>+ Nueva Jefatura / Sección</span>
-                </button>
+                <div class="flex flex-col gap-2 w-full sm:w-auto">
+                    <button type="button" id="btn-new-jefatura"
+                        class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-bold shadow-sm transition cursor-pointer">
+                        <span>+ Nueva Jefatura / Sección</span>
+                    </button>
+                    <button type="button" id="btn-open-comprobado"
+                        class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-bold shadow-sm transition cursor-pointer">
+                        <span>Comprobado Equipo</span>
+                    </button>
+                </div>
             </div>
         </header>
 
         <main class="max-w-7xl w-full mx-auto px-4 py-6 flex-1 space-y-6">
-            <!-- Resumen global del proyecto -->
+            <!-- Tarjetas de resumen del proyecto -->
             <section class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex items-center justify-between">
                     <div>
@@ -105,7 +113,7 @@
                 </div>
             </section>
 
-            <!-- Buscador de Jefaturas -->
+            <!-- Buscador y acciones de datos.js -->
             <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div class="relative flex-1 max-w-md">
                     <input type="text" id="home-search-input" placeholder="Buscar jefatura o sección..."
@@ -114,14 +122,13 @@
                         <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
                     </svg>
                 </div>
-                <div class="flex flex-wrap items-center gap-3">
-                    <p class="text-xs text-slate-500">Selecciona una jefatura para ver o editar su tabla de transferencia.</p>
+                <div class="flex flex-wrap items-center gap-2">
                     <button type="button" id="btn-export-datosjs"
-                        class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition cursor-pointer">
+                        class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition cursor-pointer">
                         ↓ Exportar datos.js
                     </button>
                     <button type="button" id="btn-reload-datosjs"
-                        class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold transition cursor-pointer">
+                        class="px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold shadow-sm transition cursor-pointer">
                         ↻ Cargar datos.js
                     </button>
                 </div>
@@ -138,7 +145,7 @@
     <div id="detail-view" class="hidden flex-1 flex flex-col">
         <header class="bg-gradient-to-r from-junin-900 via-junin-800 to-junin-700 text-white shadow-md no-print">
             <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-                <div class="flex items-start sm:items-center gap-3">
+                <div class="flex items-center gap-3">
                     <button type="button" id="btn-back-home" title="Volver al proyecto"
                         class="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shrink-0 cursor-pointer transition">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -154,25 +161,25 @@
 
                 <!-- Acciones principales -->
                 <div class="flex flex-wrap items-center gap-2">
-                    <button type="button" id="btn-export-doc"
-                        class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition cursor-pointer">
-                        <span>Descargar DOC</span>
-                    </button>
                     <button type="button" id="btn-export-csv"
-                        class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-bold shadow-sm transition cursor-pointer">
-                        <span>Exportar CSV</span>
+                        class="px-3 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-bold shadow-sm transition cursor-pointer">
+                        ↓ Exportar CSV
                     </button>
                     <button type="button" id="btn-import-csv"
-                        class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm transition cursor-pointer">
-                        <span>Subir CSV</span>
+                        class="px-3 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white text-xs font-bold shadow-sm transition cursor-pointer">
+                        ↑ Subir CSV
+                    </button>
+                    <button type="button" id="btn-export-doc"
+                        class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm transition cursor-pointer">
+                        Descargar DOC
                     </button>
                     <button type="button" id="btn-share-whatsapp"
-                        class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold shadow-sm transition cursor-pointer">
-                        <span>Compartir WhatsApp (PDF)</span>
+                        class="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold shadow-sm transition cursor-pointer">
+                        WhatsApp (PDF)
                     </button>
                     <button type="button" id="btn-open-preview"
-                        class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white text-junin-900 hover:bg-blue-50 text-xs font-bold shadow-sm transition cursor-pointer">
-                        <span>Descargar Horizontal</span>
+                        class="px-3 py-2 rounded-xl bg-white text-junin-900 hover:bg-blue-50 text-xs font-bold shadow-sm transition cursor-pointer">
+                        Descargar Horizontal
                     </button>
                 </div>
             </div>
@@ -241,7 +248,7 @@
                         <div class="mt-2 flex items-center gap-2">
                             <input type="text" id="nuevoColorNombre" placeholder="Otro color..."
                                 class="flex-1 px-3 py-1.5 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-junin-700 outline-none">
-                            <input type="color" id="nuevoColorHex" value="#1e40af" title="Tono de referencia"
+                            <input type="color" id="nuevoColorHex" value="#1e40af" title="Elegir tono"
                                 class="w-8 h-7 p-0.5 rounded border border-slate-300 cursor-pointer bg-white">
                             <button type="button" id="btnAgregarColor"
                                 class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold transition whitespace-nowrap cursor-pointer">
@@ -310,7 +317,7 @@
                             class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-junin-700 outline-none">
                     </div>
 
-                    <!-- Contenedor dinámico de campos personalizados -->
+                    <!-- Contenedor de campos personalizados -->
                     <div id="custom-fields-inputs-container" class="contents"></div>
 
                     <!-- Botón Guardar -->
@@ -326,7 +333,7 @@
             <!-- Buscador -->
             <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
                 <div class="relative flex-1 max-w-md">
-                    <input type="text" id="search-input" placeholder="Buscar por N°, año, color, tipo, observación o campo extra..."
+                    <input type="text" id="search-input" placeholder="Buscar por N°, año, color, tipo o observación..."
                         class="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-junin-700 outline-none shadow-sm">
                     <svg class="w-4 h-4 text-slate-400 absolute left-3 top-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
@@ -334,7 +341,7 @@
                 </div>
             </section>
 
-            <!-- Contenedor dinámico de tablas y observaciones agrupadas por AÑO -->
+            <!-- Tablas y observaciones por año -->
             <section id="tables-by-year-container" class="space-y-8"></section>
 
             <!-- Panel inferior para agregar observación rápida -->
@@ -345,7 +352,8 @@
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
                     <select id="quick-obs-record"
-                        class="md:col-span-4 px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-emerald-600 outline-none"></select>
+                        class="md:col-span-4 px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-emerald-600 outline-none">
+                    </select>
                     <input type="text" id="quick-obs-text" placeholder="Escribir nueva observación para este archivador..."
                         class="md:col-span-5 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-600 outline-none">
                     <button type="button" id="btn-quick-obs-add"
@@ -357,13 +365,124 @@
         </main>
     </div>
 
-    <!-- Pie de página -->
-    <footer class="bg-white border-t border-slate-200 py-4 mt-8 no-print">
-        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500">
-            Gobierno Regional de Junín — Proyecto de Transferencia de Archivadores por Jefaturas (Guardado automático local)
-        </div>
-    </footer>
+    <!-- ========================================== -->
+    <!-- VISTA 3: COMPROBADO EQUIPO                 -->
+    <!-- ========================================== -->
+    <div id="comprobado-view" class="hidden flex-1 flex flex-col">
+        <header class="bg-gradient-to-r from-junin-900 via-junin-800 to-junin-700 text-white shadow-md no-print">
+            <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <button type="button" id="btn-comprobado-back-home" title="Volver al proyecto"
+                        class="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shrink-0 cursor-pointer transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                        </svg>
+                        <span>Proyecto</span>
+                    </button>
+                    <div>
+                        <p class="text-[11px] uppercase tracking-widest text-blue-200 font-semibold">Gobierno Regional de Junín</p>
+                        <h1 class="text-lg sm:text-xl font-extrabold leading-tight">Comprobado Equipo</h1>
+                    </div>
+                </div>
+            </div>
+        </header>
 
+        <main class="max-w-7xl w-full mx-auto px-4 py-6 flex-1 space-y-6">
+            <!-- Resumen -->
+            <section class="grid grid-cols-1 sm:grid-cols-2 gap-3 no-print">
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Equipos Registrados</p>
+                        <p id="comprobado-total-count" class="text-2xl font-extrabold text-junin-900 mt-0.5">0</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-blue-50 text-junin-700 flex items-center justify-center font-bold">#</div>
+                </div>
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Último N° Registrado</p>
+                        <p id="comprobado-last-num" class="text-2xl font-extrabold text-emerald-700 mt-0.5">-</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold">✓</div>
+                </div>
+            </section>
+
+            <!-- Formulario simple (solo Número es obligatorio) -->
+            <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 no-print">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <h2 id="comprobado-form-title" class="text-base font-bold text-junin-900">Nuevo Registro de Equipo</h2>
+                    <button type="button" id="btn-cancel-comprobado-edit" class="hidden text-xs font-semibold text-rose-600 hover:underline cursor-pointer">
+                        Cancelar edición
+                    </button>
+                </div>
+
+                <form id="comprobado-form" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <input type="hidden" id="edit-comprobado-id">
+
+                    <div>
+                        <label for="comprobado-numero" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
+                            N° de Equipo <span class="text-rose-500">*</span>
+                        </label>
+                        <input type="number" id="comprobado-numero" required placeholder="Ej. 1, 2, 101"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-junin-700 outline-none transition">
+                    </div>
+
+                    <div>
+                        <label for="comprobado-descripcion" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
+                            Equipo / Descripción <span class="text-slate-400 font-normal normal-case">(opcional)</span>
+                        </label>
+                        <input type="text" id="comprobado-descripcion" placeholder="Ej. Monitor, CPU, Impresora..."
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-junin-700 outline-none transition">
+                    </div>
+
+                    <div>
+                        <label for="comprobado-estado" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
+                            Estado / Observación <span class="text-slate-400 font-normal normal-case">(opcional)</span>
+                        </label>
+                        <input type="text" id="comprobado-estado" placeholder="Ej. Operativo, Verificado..."
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-junin-700 outline-none transition">
+                    </div>
+
+                    <div class="flex items-end">
+                        <button type="submit" id="btn-submit-comprobado"
+                            class="w-full px-4 py-2.5 rounded-xl bg-junin-800 hover:bg-junin-900 text-white text-sm font-bold shadow-sm transition cursor-pointer">
+                            + Guardar Equipo
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Buscador -->
+            <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
+                <div class="relative flex-1 max-w-md">
+                    <input type="text" id="comprobado-search-input" placeholder="Buscar por número, descripción o estado..."
+                        class="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-junin-700 outline-none shadow-sm">
+                    <svg class="w-4 h-4 text-slate-400 absolute left-3 top-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
+                    </svg>
+                </div>
+            </section>
+
+            <!-- Tabla de equipos comprobados -->
+            <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm border-collapse min-w-[560px]">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-700 text-[11px] font-bold uppercase tracking-wider">
+                                <th class="px-3 py-3 text-center w-28">N°</th>
+                                <th class="px-3 py-3 text-left">Equipo / Descripción</th>
+                                <th class="px-3 py-3 text-left">Estado / Observación</th>
+                                <th class="px-3 py-3 text-center w-24 no-print">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="comprobado-table-body"></tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- VISTA 2: REGISTRO DE LA JEFATURA ACTIVA    -->
     <!-- ========================================== -->
     <!-- MODAL: CREAR / EDITAR JEFATURA             -->
     <!-- ========================================== -->
@@ -539,160 +658,104 @@
     <script src="./datos.js"></script>
     <script>
         // ==========================================
-        // 1. CONSTANTES Y DATOS INICIALES
+        // 1. CONSTANTES, ESTADO Y DATOS EXTERNOS
         // ==========================================
-        const STORAGE_JEFATURAS_KEY = 'grj_proyecto_jefaturas_v1';
-        const STORAGE_COLORS_KEY = 'grj_archivadores_colores_v1';
+        const STORAGE_STATE_KEY = 'grj_proyecto_jefaturas_v1';
+        const DEFAULT_JEFATURA_ID = 'jef_principal';
 
-        const BASE_FIELDS_DEF = [
-            { key: 'numArchivador', label: 'N° de Archivador', required: true },
-            { key: 'color', label: 'Color de jefatura (opcional)', required: false },
-            { key: 'anio', label: 'Año', required: true },
-            { key: 'tipoDocumento', label: 'Tipo de Documento', required: false },
-            { key: 'correlativo', label: 'Correlativo Numérico (001-NN)', required: false },
-            { key: 'folios', label: 'Total Folios', required: false },
-            { key: 'fechaInicio', label: 'Fecha Inicio (DD/MM/AAAA)', required: false },
-            { key: 'fechaFin', label: 'Fecha Final (DD/MM/AAAA)', required: false }
+        const BASE_FIELDS = [
+            { id: 'numArchivador', label: 'N° de Archivador', required: true },
+            { id: 'colorArchivador', label: 'Color de jefatura', required: false },
+            { id: 'anio', label: 'Año', required: true },
+            { id: 'tipoDocumento', label: 'Tipo de Documento', required: false },
+            { id: 'correlativo', label: 'Correlativo Numérico (001-NN)', required: false },
+            { id: 'folios', label: 'Total Folios', required: false },
+            { id: 'fechaInicio', label: 'Fecha Inicio (DD/MM/AAAA)', required: false },
+            { id: 'fechaFin', label: 'Fecha Final (DD/MM/AAAA)', required: false }
         ];
 
-        const DEFAULT_COLORS = Array.isArray(window.DEFAULT_COLORS) ? window.DEFAULT_COLORS : [];
-        const SAMPLE_RECORDS = Array.isArray(window.SAMPLE_RECORDS) ? window.SAMPLE_RECORDS : [];
-        const SAMPLE_OBSERVATIONS = Array.isArray(window.SAMPLE_OBSERVATIONS) ? window.SAMPLE_OBSERVATIONS : [];
-
-        // ==========================================
-        // 2. ESTADO GLOBAL Y UTILIDADES
-        // ==========================================
-        let customColors = loadJSON(STORAGE_COLORS_KEY, DEFAULT_COLORS);
-        let jefaturas = loadJefaturas();
+        let state = loadState();
         let activeJefaturaId = null;
+        let pendingConfirmAction = null;
 
-        function loadJSON(key, fallback) {
-            try {
-                const raw = localStorage.getItem(key);
-                return raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(fallback));
-            } catch (e) {
-                return JSON.parse(JSON.stringify(fallback));
-            }
+        function getExternalDefaults() {
+            return {
+                colors: Array.isArray(window.DEFAULT_COLORS) && window.DEFAULT_COLORS.length
+                    ? JSON.parse(JSON.stringify(window.DEFAULT_COLORS))
+                    : [
+                        { name: 'Rosado', hex: '#ec4899' },
+                        { name: 'Amarillo', hex: '#eab308' },
+                        { name: 'Azul', hex: '#2563eb' },
+                        { name: 'Verde', hex: '#16a34a' },
+                        { name: 'Celeste', hex: '#0ea5e9' },
+                        { name: 'Naranja', hex: '#f97316' },
+                        { name: 'Blanco', hex: '#94a3b8' },
+                        { name: 'Rojo', hex: '#dc2626' }
+                    ],
+                records: Array.isArray(window.SAMPLE_RECORDS)
+                    ? JSON.parse(JSON.stringify(window.SAMPLE_RECORDS))
+                    : [],
+                observations: Array.isArray(window.SAMPLE_OBSERVATIONS)
+                    ? JSON.parse(JSON.stringify(window.SAMPLE_OBSERVATIONS))
+                    : []
+            };
         }
 
-        function loadJefaturas() {
-            const saved = loadJSON(STORAGE_JEFATURAS_KEY, null);
-            if (Array.isArray(saved) && saved.length > 0) return saved;
-            if (Array.isArray(window.SAMPLE_JEFATURAS) && window.SAMPLE_JEFATURAS.length > 0) {
-                const initialFromFull = JSON.parse(JSON.stringify(window.SAMPLE_JEFATURAS));
-                try { localStorage.setItem(STORAGE_JEFATURAS_KEY, JSON.stringify(initialFromFull)); } catch (e) {}
-                return initialFromFull;
-            }
-            const initial = [
-                {
-                    id: 'jef_principal',
-                    name: 'Jefatura Principal (Registro Base)',
-                    description: 'Registros iniciales de transferencia 2025 - 2026',
-                    customFields: [],
-                    hiddenBaseFields: [],
-                    records: JSON.parse(JSON.stringify(SAMPLE_RECORDS)),
-                    observations: JSON.parse(JSON.stringify(SAMPLE_OBSERVATIONS))
+        function createDefaultState() {
+            const ext = getExternalDefaults();
+            return {
+                colors: ext.colors,
+                jefaturas: [
+                    {
+                        id: DEFAULT_JEFATURA_ID,
+                        name: 'Jefatura Principal (Registro Base)',
+                        description: 'Registros y observaciones base de transferencia de archivadores (2025 - 2026).',
+                        records: ext.records,
+                        observations: ext.observations,
+                        customFields: [],
+                        hiddenBaseFields: []
+                    }
+                ],
+                comprobadoEquipos: []
+            };
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_STATE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && Array.isArray(parsed.jefaturas) && parsed.jefaturas.length > 0) {
+                        if (!Array.isArray(parsed.colors) || parsed.colors.length === 0) {
+                            parsed.colors = getExternalDefaults().colors;
+                        }
+                        if (!Array.isArray(parsed.comprobadoEquipos)) {
+                            parsed.comprobadoEquipos = [];
+                        }
+                        return parsed;
+                    }
                 }
-            ];
-            try { localStorage.setItem(STORAGE_JEFATURAS_KEY, JSON.stringify(initial)); } catch (e) {}
-            return initial;
-        }
-
-        function exportDatosJS() {
-            try {
-                const principal = jefaturas.find(j => j.id === 'jef_principal') || jefaturas[0] || { records: [], observations: [] };
-                const content = [
-                    '// ==========================================',
-                    '// DATOS EXPORTADOS DESDE EL NAVEGADOR',
-                    '// Archivo: datos.js',
-                    '// ==========================================',
-                    '',
-                    `window.DEFAULT_COLORS = ${JSON.stringify(customColors, null, 4)};`,
-                    '',
-                    `window.SAMPLE_JEFATURAS = ${JSON.stringify(jefaturas, null, 4)};`,
-                    '',
-                    `window.SAMPLE_RECORDS = ${JSON.stringify(principal.records || [], null, 4)};`,
-                    '',
-                    `window.SAMPLE_OBSERVATIONS = ${JSON.stringify(principal.observations || [], null, 4)};`,
-                    ''
-                ].join('\n');
-
-                const blob = new Blob([content], { type: 'application/javascript;charset=utf-8' });
-                const a = document.createElement('a');
-                a.href = URL.createObjectURL(blob);
-                a.download = 'datos.js';
-                a.click();
-                URL.revokeObjectURL(a.href);
-                showToast('Archivo datos.js descargado con todos tus datos guardados.');
             } catch (e) {
-                showToast('No se pudo generar el archivo datos.js.', 'error');
+                console.error('Error al leer localStorage:', e);
             }
-        }
-
-        function reloadFromDatosJS() {
-            if (!Array.isArray(window.SAMPLE_JEFATURAS) && (!Array.isArray(window.SAMPLE_RECORDS) || !Array.isArray(window.SAMPLE_OBSERVATIONS))) {
-                showToast('No se encontró datos.js en la misma carpeta que index.html.', 'error');
-                return;
-            }
-            openConfirmModal(
-                '¿Cargar datos desde datos.js?',
-                'Se actualizarán los registros con los datos guardados en el archivo datos.js.',
-                () => {
-                    if (Array.isArray(window.SAMPLE_JEFATURAS) && window.SAMPLE_JEFATURAS.length > 0) {
-                        jefaturas = JSON.parse(JSON.stringify(window.SAMPLE_JEFATURAS));
-                    } else {
-                        const idx = jefaturas.findIndex(j => j.id === 'jef_principal');
-                        const baseJef = {
-                            id: 'jef_principal',
-                            name: 'Jefatura Principal (Registro Base)',
-                            description: 'Registros iniciales de transferencia 2025 - 2026',
-                            customFields: [],
-                            hiddenBaseFields: [],
-                            records: JSON.parse(JSON.stringify(window.SAMPLE_RECORDS)),
-                            observations: JSON.parse(JSON.stringify(window.SAMPLE_OBSERVATIONS))
-                        };
-                        if (idx !== -1) jefaturas[idx] = baseJef;
-                        else jefaturas.unshift(baseJef);
-                    }
-
-                    if (Array.isArray(window.DEFAULT_COLORS) && window.DEFAULT_COLORS.length > 0) {
-                        customColors = JSON.parse(JSON.stringify(window.DEFAULT_COLORS));
-                    }
-                    saveData();
-                    renderHomeView();
-                    showToast('Datos cargados correctamente desde datos.js.');
-                },
-                'Sí, cargar'
-            );
-        }
-
-        function saveData() {
+            const fallback = createDefaultState();
             try {
-                localStorage.setItem(STORAGE_JEFATURAS_KEY, JSON.stringify(jefaturas));
-                localStorage.setItem(STORAGE_COLORS_KEY, JSON.stringify(customColors));
+                localStorage.setItem(STORAGE_STATE_KEY, JSON.stringify(fallback));
+            } catch (e) {}
+            return fallback;
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_STATE_KEY, JSON.stringify(state));
             } catch (e) {
                 showToast('No se pudo guardar en el almacenamiento local.', 'error');
             }
         }
 
-        function getActiveJefatura() {
-            return jefaturas.find(j => j.id === activeJefaturaId) || null;
-        }
-
-        function getActiveCustomFields() {
-            const jef = getActiveJefatura();
-            if (!jef) return [];
-            if (!Array.isArray(jef.customFields)) jef.customFields = [];
-            return jef.customFields;
-        }
-
-        function getHiddenBaseFields() {
-            const jef = getActiveJefatura();
-            if (!jef) return [];
-            if (!Array.isArray(jef.hiddenBaseFields)) jef.hiddenBaseFields = [];
-            return jef.hiddenBaseFields;
-        }
-
+        // ==========================================
+        // 2. UTILIDADES GENERALES
+        // ==========================================
         function generateId(prefix = 'id') {
             return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
         }
@@ -709,9 +772,15 @@
         }
 
         function escapeHTML(str) {
-            return String(str || '').replace(/[&<>"']/g, m => ({
+            return String(str ?? '').replace(/[&<>"']/g, m => ({
                 '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
             }[m]));
+        }
+
+        function escapeCSV(val) {
+            const s = String(val ?? '');
+            if (/[",\r\n]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
+            return s;
         }
 
         function formatArchLabel(num, color) {
@@ -723,7 +792,7 @@
         function getColorHex(colorName) {
             const target = String(colorName || '').trim().toLowerCase();
             if (!target) return '#64748b';
-            const found = customColors.find(c => c.name.toLowerCase() === target);
+            const found = (state.colors || []).find(c => c.name.toLowerCase() === target);
             return found ? found.hex : '#64748b';
         }
 
@@ -733,33 +802,46 @@
             return String(a.color || '').localeCompare(String(b.color || ''), 'es');
         }
 
+        function getActiveJefatura() {
+            return state.jefaturas.find(j => j.id === activeJefaturaId) || null;
+        }
+
+        function getActiveCustomFields() {
+            const jef = getActiveJefatura();
+            return jef && Array.isArray(jef.customFields) ? jef.customFields : [];
+        }
+
+        function getHiddenBaseFields() {
+            const jef = getActiveJefatura();
+            return jef && Array.isArray(jef.hiddenBaseFields) ? jef.hiddenBaseFields : [];
+        }
+
         function refreshColorDatalist() {
             const dl = document.getElementById('colores-archivador');
-            if (dl) dl.innerHTML = customColors.map(c => `<option value="${escapeHTML(c.name)}"></option>`).join('');
+            if (!dl) return;
+            dl.innerHTML = (state.colors || []).map(c => `<option value="${escapeHTML(c.name)}"></option>`).join('');
         }
 
         // ==========================================
         // 3. MODAL DE CONFIRMACIÓN PERSONALIZADO
         // ==========================================
-        let _confirmCallback = null;
-        function openConfirmModal(title, message, onConfirm, acceptLabel = 'Sí, eliminar') {
-            document.getElementById('confirm-modal-title').textContent = title;
-            document.getElementById('confirm-modal-message').textContent = message;
-            document.getElementById('btn-confirm-accept').textContent = acceptLabel;
-            _confirmCallback = onConfirm;
+        function openConfirmModal(title, message, onConfirm) {
+            document.getElementById('confirm-modal-title').textContent = title || '¿Confirmar eliminación?';
+            document.getElementById('confirm-modal-message').textContent = message || 'Esta acción no se puede deshacer.';
+            pendingConfirmAction = onConfirm;
             document.getElementById('confirm-modal').classList.remove('hidden');
         }
 
         function closeConfirmModal() {
+            pendingConfirmAction = null;
             document.getElementById('confirm-modal').classList.add('hidden');
-            _confirmCallback = null;
         }
 
         document.getElementById('btn-confirm-cancel').addEventListener('click', closeConfirmModal);
         document.getElementById('btn-confirm-accept').addEventListener('click', () => {
-            const cb = _confirmCallback;
+            const fn = pendingConfirmAction;
             closeConfirmModal();
-            if (typeof cb === 'function') cb();
+            if (typeof fn === 'function') fn();
         });
 
         // ==========================================
@@ -768,115 +850,281 @@
         function showHomeView() {
             activeJefaturaId = null;
             document.getElementById('detail-view').classList.add('hidden');
+            document.getElementById('comprobado-view').classList.add('hidden');
             document.getElementById('home-view').classList.remove('hidden');
             renderHomeView();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        function openJefatura(id) {
-            const jef = jefaturas.find(j => j.id === id);
+        function showComprobadoView() {
+            activeJefaturaId = null;
+            if (!Array.isArray(state.comprobadoEquipos)) state.comprobadoEquipos = [];
+            document.getElementById('home-view').classList.add('hidden');
+            document.getElementById('detail-view').classList.add('hidden');
+            document.getElementById('comprobado-view').classList.remove('hidden');
+            document.getElementById('comprobado-search-input').value = '';
+            resetComprobadoForm();
+            renderComprobadoView();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function showDetailView(jefaturaId) {
+            const jef = state.jefaturas.find(j => j.id === jefaturaId);
             if (!jef) return;
-            activeJefaturaId = id;
+            activeJefaturaId = jefaturaId;
+            if (!Array.isArray(jef.records)) jef.records = [];
+            if (!Array.isArray(jef.observations)) jef.observations = [];
+            if (!Array.isArray(jef.customFields)) jef.customFields = [];
+            if (!Array.isArray(jef.hiddenBaseFields)) jef.hiddenBaseFields = [];
+
+            document.getElementById('home-view').classList.add('hidden');
+            document.getElementById('comprobado-view').classList.add('hidden');
+            document.getElementById('detail-view').classList.remove('hidden');
             document.getElementById('detail-jefatura-title').textContent = jef.name;
             document.getElementById('detail-jefatura-subtitle').textContent = jef.description || 'Gobierno Regional de Junín';
             document.getElementById('search-input').value = '';
-            resetForm();
-            document.getElementById('home-view').classList.add('hidden');
-            document.getElementById('detail-view').classList.remove('hidden');
+            resetRecordForm();
             renderDetailView();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
         document.getElementById('btn-back-home').addEventListener('click', showHomeView);
+        document.getElementById('btn-open-comprobado').addEventListener('click', showComprobadoView);
+        document.getElementById('btn-comprobado-back-home').addEventListener('click', showHomeView);
 
         // ==========================================
-        // 5. VISTA 1: PÁGINA DE PROYECTO (JEFATURAS)
+        // 4.5. COMPROBADO EQUIPO (CRUD SIMPLE)
+        // ==========================================
+        function renderComprobadoView() {
+            if (!Array.isArray(state.comprobadoEquipos)) state.comprobadoEquipos = [];
+            const items = state.comprobadoEquipos;
+            const query = (document.getElementById('comprobado-search-input').value || '').trim().toLowerCase();
+
+            const filtered = items
+                .filter(it => {
+                    if (!query) return true;
+                    return `${it.numero} ${it.descripcion || ''} ${it.estado || ''}`.toLowerCase().includes(query);
+                })
+                .sort((a, b) => String(a.numero).localeCompare(String(b.numero), 'es', { numeric: true }));
+
+            document.getElementById('comprobado-total-count').textContent = items.length;
+            const lastItem = items.length > 0 ? items[items.length - 1] : null;
+            document.getElementById('comprobado-last-num').textContent = lastItem ? lastItem.numero : '-';
+
+            const tbody = document.getElementById('comprobado-table-body');
+            if (filtered.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="4" class="px-4 py-8 text-center text-sm text-slate-400 italic">
+                            No hay equipos registrados. Ingresa un número en el formulario superior para agregar el primero.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(it => `
+                <tr class="border-t border-slate-100 hover:bg-blue-50/40 transition">
+                    <td class="px-3 py-3 text-center font-extrabold text-junin-900 align-middle">${escapeHTML(it.numero)}</td>
+                    <td class="px-3 py-3 text-slate-800 align-middle">${escapeHTML(it.descripcion || '-')}</td>
+                    <td class="px-3 py-3 text-slate-700 align-middle">${escapeHTML(it.estado || '-')}</td>
+                    <td class="px-3 py-3 text-center align-middle no-print">
+                        <div class="flex items-center justify-center gap-1.5">
+                            <button type="button" onclick="editComprobadoItem('${it.id}')" title="Editar equipo"
+                                class="p-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-junin-700 cursor-pointer">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                                </svg>
+                            </button>
+                            <button type="button" onclick="confirmDeleteComprobadoItem('${it.id}')" title="Eliminar equipo"
+                                class="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 cursor-pointer">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7h6m-7 0a1 1 0 011-1h4a1 1 0 011 1"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function resetComprobadoForm() {
+            document.getElementById('comprobado-form').reset();
+            document.getElementById('edit-comprobado-id').value = '';
+            document.getElementById('comprobado-form-title').textContent = 'Nuevo Registro de Equipo';
+            document.getElementById('btn-submit-comprobado').textContent = '+ Guardar Equipo';
+            document.getElementById('btn-cancel-comprobado-edit').classList.add('hidden');
+        }
+
+        function editComprobadoItem(id) {
+            const it = (state.comprobadoEquipos || []).find(item => item.id === id);
+            if (!it) return;
+            document.getElementById('edit-comprobado-id').value = it.id;
+            document.getElementById('comprobado-numero').value = it.numero;
+            document.getElementById('comprobado-descripcion').value = it.descripcion || '';
+            document.getElementById('comprobado-estado').value = it.estado || '';
+            document.getElementById('comprobado-form-title').textContent = `Editando Equipo N° ${it.numero}`;
+            document.getElementById('btn-submit-comprobado').textContent = 'Actualizar Equipo';
+            document.getElementById('btn-cancel-comprobado-edit').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function confirmDeleteComprobadoItem(id) {
+            const it = (state.comprobadoEquipos || []).find(item => item.id === id);
+            if (!it) return;
+            openConfirmModal(
+                'Eliminar registro de equipo',
+                `¿Seguro que deseas eliminar el equipo N° ${it.numero}?`,
+                () => {
+                    state.comprobadoEquipos = state.comprobadoEquipos.filter(item => item.id !== id);
+                    saveState();
+                    renderComprobadoView();
+                    showToast('Equipo eliminado.', 'info');
+                }
+            );
+        }
+
+        document.getElementById('comprobado-form').addEventListener('submit', e => {
+            e.preventDefault();
+            if (!Array.isArray(state.comprobadoEquipos)) state.comprobadoEquipos = [];
+
+            const editId = document.getElementById('edit-comprobado-id').value;
+            const numero = document.getElementById('comprobado-numero').value.trim();
+            const descripcion = document.getElementById('comprobado-descripcion').value.trim();
+            const estado = document.getElementById('comprobado-estado').value.trim();
+
+            if (!numero) {
+                showToast('El campo N° de Equipo es obligatorio.', 'error');
+                return;
+            }
+
+            if (editId) {
+                const idx = state.comprobadoEquipos.findIndex(item => item.id === editId);
+                if (idx !== -1) {
+                    state.comprobadoEquipos[idx] = { id: editId, numero, descripcion, estado };
+                    showToast('Equipo actualizado.');
+                }
+            } else {
+                state.comprobadoEquipos.push({ id: generateId('eq'), numero, descripcion, estado });
+                showToast('Equipo registrado.');
+            }
+
+            resetComprobadoForm();
+            saveState();
+            renderComprobadoView();
+        });
+
+        document.getElementById('btn-cancel-comprobado-edit').addEventListener('click', resetComprobadoForm);
+        document.getElementById('comprobado-search-input').addEventListener('input', renderComprobadoView);
+        // ==========================================
+        // 5. RENDERIZADO VISTA 1 (PROYECTO / JEFATURAS)
         // ==========================================
         function renderHomeView() {
             const query = (document.getElementById('home-search-input').value || '').trim().toLowerCase();
-            const filtered = jefaturas.filter(j => {
+            const totalRecords = state.jefaturas.reduce((s, j) => s + (j.records?.length || 0), 0);
+            const totalFolios = state.jefaturas.reduce(
+                (s, j) => s + (j.records || []).reduce((fs, r) => fs + (parseInt(r.folios, 10) || 0), 0),
+                0
+            );
+
+            document.getElementById('home-total-jefaturas').textContent = state.jefaturas.length;
+            document.getElementById('home-total-records').textContent = totalRecords;
+            document.getElementById('home-total-folios').textContent = totalFolios;
+
+            const filtered = state.jefaturas.filter(j => {
                 if (!query) return true;
                 return `${j.name} ${j.description || ''}`.toLowerCase().includes(query);
             });
 
-            const totalRecords = jefaturas.reduce((s, j) => s + (j.records?.length || 0), 0);
-            const totalFolios = jefaturas.reduce((s, j) => s + (j.records || []).reduce((a, r) => a + (parseInt(r.folios, 10) || 0), 0), 0);
-            document.getElementById('home-total-jefaturas').textContent = jefaturas.length;
-            document.getElementById('home-total-records').textContent = totalRecords;
-            document.getElementById('home-total-folios').textContent = totalFolios;
-
             const grid = document.getElementById('jefaturas-grid');
             if (filtered.length === 0) {
-                grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">No se encontraron jefaturas. Crea una nueva con el botón "+ Nueva Jefatura / Sección".</div>`;
+                grid.innerHTML = `
+                    <div class="col-span-full bg-white rounded-2xl border border-slate-200 p-8 text-center text-slate-500 text-sm">
+                        No hay jefaturas que coincidan con la búsqueda. Crea una nueva desde el botón <strong>+ Nueva Jefatura / Sección</strong>.
+                    </div>
+                `;
                 return;
             }
 
             grid.innerHTML = filtered.map(j => {
-                const recCount = (j.records || []).length;
-                const obsCount = (j.observations || []).length;
+                const recCount = j.records?.length || 0;
+                const obsCount = j.observations?.length || 0;
                 const foliosCount = (j.records || []).reduce((s, r) => s + (parseInt(r.folios, 10) || 0), 0);
-                const years = Array.from(new Set((j.records || []).map(r => String(r.anio).trim()).filter(Boolean))).sort();
+                const years = Array.from(new Set([
+                    ...(j.records || []).map(r => String(r.anio || '').trim()),
+                    ...(j.observations || []).map(o => String(o.anio || '').trim())
+                ])).filter(Boolean).sort();
+
                 return `
-                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition p-5 flex flex-col justify-between gap-4">
+                    <article class="bg-white rounded-2xl shadow-sm border border-slate-200 hover:border-junin-700 hover:shadow-md transition p-5 flex flex-col justify-between gap-4">
                         <div class="space-y-2">
                             <div class="flex items-start justify-between gap-2">
-                                <h3 class="text-base font-extrabold text-junin-900 leading-snug">${escapeHTML(j.name)}</h3>
+                                <h2 class="text-base font-extrabold text-junin-900 leading-snug">${escapeHTML(j.name)}</h2>
                                 <div class="flex items-center gap-1 shrink-0">
-                                    <button type="button" onclick="openEditJefaturaModal('${j.id}')" title="Editar jefatura"
-                                        class="p-1.5 rounded-lg text-blue-600 hover:bg-blue-50 cursor-pointer">
+                                    <button type="button" onclick="openJefaturaModal('${j.id}')" title="Editar jefatura"
+                                        class="p-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-junin-700 cursor-pointer">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
                                         </svg>
                                     </button>
-                                    <button type="button" onclick="deleteJefatura('${j.id}')" title="Eliminar jefatura"
-                                        class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 cursor-pointer">
+                                    <button type="button" onclick="confirmDeleteJefatura('${j.id}')" title="Eliminar jefatura"
+                                        class="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 cursor-pointer">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7h6m-7 0a1 1 0 011-1h4a1 1 0 011 1"/>
                                         </svg>
                                     </button>
                                 </div>
                             </div>
-                            <p class="text-xs text-slate-500">${escapeHTML(j.description || 'Sin descripción')}</p>
+                            <p class="text-xs text-slate-500 line-clamp-2">${escapeHTML(j.description || 'Sin descripción adicional.')}</p>
                             <div class="flex flex-wrap gap-1.5 pt-1">
-                                <span class="px-2 py-0.5 rounded-full bg-blue-50 text-junin-800 text-[11px] font-bold">${recCount} archiv.</span>
-                                <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold">${foliosCount} folios</span>
-                                <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 text-[11px] font-bold">${obsCount} obs.</span>
-                                ${years.length ? `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold">Años: ${escapeHTML(years.join(', '))}</span>` : ''}
+                                ${years.length
+                                    ? years.map(y => `<span class="px-2 py-0.5 rounded-full bg-blue-50 text-junin-800 text-[11px] font-bold">Año ${escapeHTML(y)}</span>`).join('')
+                                    : `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 text-[11px] font-medium">Sin años aún</span>`
+                                }
                             </div>
                         </div>
-                        <button type="button" onclick="openJefatura('${j.id}')"
-                            class="w-full py-2.5 rounded-xl bg-junin-800 hover:bg-junin-900 text-white text-xs sm:text-sm font-bold transition cursor-pointer">
-                            Abrir Tabla de Transferencia →
-                        </button>
-                    </div>
+
+                        <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                            <div class="text-xs text-slate-600 font-semibold">
+                                <span>${recCount} arch.</span> · <span>${foliosCount} folios</span> · <span>${obsCount} obs.</span>
+                            </div>
+                            <button type="button" onclick="showDetailView('${j.id}')"
+                                class="px-3.5 py-2 rounded-xl bg-junin-800 hover:bg-junin-900 text-white text-xs font-bold transition cursor-pointer">
+                                Abrir →
+                            </button>
+                        </div>
+                    </article>
                 `;
             }).join('');
         }
 
         document.getElementById('home-search-input').addEventListener('input', renderHomeView);
 
-        function openNewJefaturaModal() {
-            document.getElementById('edit-jefatura-id').value = '';
-            document.getElementById('jefatura-name').value = '';
-            document.getElementById('jefatura-desc').value = '';
-            document.getElementById('jefatura-modal-title').textContent = 'Nueva Jefatura / Sección';
-            document.getElementById('jefatura-modal').classList.remove('hidden');
-        }
+        // CRUD Jefaturas
+        function openJefaturaModal(id = '') {
+            const modal = document.getElementById('jefatura-modal');
+            const title = document.getElementById('jefatura-modal-title');
+            document.getElementById('edit-jefatura-id').value = id;
 
-        function openEditJefaturaModal(id) {
-            const j = jefaturas.find(item => item.id === id);
-            if (!j) return;
-            document.getElementById('edit-jefatura-id').value = j.id;
-            document.getElementById('jefatura-name').value = j.name;
-            document.getElementById('jefatura-desc').value = j.description || '';
-            document.getElementById('jefatura-modal-title').textContent = 'Editar Jefatura / Sección';
-            document.getElementById('jefatura-modal').classList.remove('hidden');
+            if (id) {
+                const j = state.jefaturas.find(item => item.id === id);
+                if (!j) return;
+                title.textContent = 'Editar Jefatura / Sección';
+                document.getElementById('jefatura-name').value = j.name;
+                document.getElementById('jefatura-desc').value = j.description || '';
+            } else {
+                title.textContent = 'Nueva Jefatura / Sección';
+                document.getElementById('jefatura-name').value = '';
+                document.getElementById('jefatura-desc').value = '';
+            }
+            modal.classList.remove('hidden');
         }
 
         function closeJefaturaModal() {
             document.getElementById('jefatura-modal').classList.add('hidden');
         }
 
-        document.getElementById('btn-new-jefatura').addEventListener('click', openNewJefaturaModal);
+        document.getElementById('btn-new-jefatura').addEventListener('click', () => openJefaturaModal(''));
         document.getElementById('btn-close-jefatura-modal').addEventListener('click', closeJefaturaModal);
         document.getElementById('btn-cancel-jefatura').addEventListener('click', closeJefaturaModal);
 
@@ -884,35 +1132,45 @@
             const id = document.getElementById('edit-jefatura-id').value;
             const name = document.getElementById('jefatura-name').value.trim();
             const description = document.getElementById('jefatura-desc').value.trim();
+
             if (!name) {
                 showToast('Ingresa el nombre de la jefatura o sección.', 'error');
                 return;
             }
+
             if (id) {
-                const idx = jefaturas.findIndex(j => j.id === id);
-                if (idx !== -1) {
-                    jefaturas[idx].name = name;
-                    jefaturas[idx].description = description;
+                const j = state.jefaturas.find(item => item.id === id);
+                if (j) {
+                    j.name = name;
+                    j.description = description;
                     showToast('Jefatura actualizada.');
                 }
             } else {
-                jefaturas.push({ id: generateId('jef'), name, description, customFields: [], hiddenBaseFields: [], records: [], observations: [] });
+                state.jefaturas.push({
+                    id: generateId('jef'),
+                    name,
+                    description,
+                    records: [],
+                    observations: [],
+                    customFields: [],
+                    hiddenBaseFields: []
+                });
                 showToast('Nueva jefatura creada.');
             }
-            saveData();
+            saveState();
             closeJefaturaModal();
             renderHomeView();
         });
 
-        function deleteJefatura(id) {
-            const j = jefaturas.find(item => item.id === id);
+        function confirmDeleteJefatura(id) {
+            const j = state.jefaturas.find(item => item.id === id);
             if (!j) return;
             openConfirmModal(
-                '¿Eliminar Jefatura / Sección?',
-                `Se eliminará "${j.name}" junto con todos sus archivadores y observaciones.`,
+                'Eliminar jefatura',
+                `¿Seguro que deseas eliminar "${j.name}" junto con todos sus archivadores y observaciones?`,
                 () => {
-                    jefaturas = jefaturas.filter(item => item.id !== id);
-                    saveData();
+                    state.jefaturas = state.jefaturas.filter(item => item.id !== id);
+                    saveState();
                     renderHomeView();
                     showToast('Jefatura eliminada.', 'info');
                 }
@@ -920,88 +1178,267 @@
         }
 
         // ==========================================
-        // 6. VISTA 2: RENDERIZADO POR AÑO
+        // 6. EXPORTAR / RECARGAR DATOS.JS
         // ==========================================
-        function applyBaseFieldsVisibility() {
+        function exportDatosJS() {
+            const mainJef = state.jefaturas[0] || { records: [], observations: [] };
+            const content = `// ==========================================\n`
+                + `// DATOS EXPORTADOS DESDE LA APP (datos.js)\n`
+                + `// ==========================================\n\n`
+                + `window.DEFAULT_COLORS = ${JSON.stringify(state.colors, null, 4)};\n\n`
+                + `window.SAMPLE_RECORDS = ${JSON.stringify(mainJef.records || [], null, 4)};\n\n`
+                + `window.SAMPLE_OBSERVATIONS = ${JSON.stringify(mainJef.observations || [], null, 4)};\n`;
+
+            const blob = new Blob([content], { type: 'application/javascript;charset=utf-8' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'datos.js';
+            a.click();
+            URL.revokeObjectURL(a.href);
+            showToast('Archivo datos.js descargado correctamente.');
+        }
+
+        function reloadFromDatosJS() {
+            if (!Array.isArray(window.SAMPLE_RECORDS) && !Array.isArray(window.SAMPLE_OBSERVATIONS)) {
+                showToast('No se encontró el archivo datos.js en esta carpeta.', 'error');
+                return;
+            }
+            openConfirmModal(
+                'Cargar datos desde datos.js',
+                'Se reemplazarán los datos de la Jefatura Principal con los del archivo datos.js. ¿Continuar?',
+                () => {
+                    const ext = getExternalDefaults();
+                    state.colors = ext.colors;
+                    let mainJef = state.jefaturas.find(j => j.id === DEFAULT_JEFATURA_ID) || state.jefaturas[0];
+                    if (mainJef) {
+                        mainJef.records = ext.records;
+                        mainJef.observations = ext.observations;
+                    } else {
+                        state = createDefaultState();
+                    }
+                    saveState();
+                    renderHomeView();
+                    showToast('Datos cargados desde datos.js.');
+                }
+            );
+        }
+
+        // ==========================================
+        // 7. GESTIONAR CAMPOS DEL FORMULARIO
+        // ==========================================
+        function applyBaseFieldVisibility() {
             const hidden = getHiddenBaseFields();
             const map = {
-                color: 'colorArchivador',
-                tipoDocumento: 'tipoDocumento',
-                correlativo: 'folioInicio',
-                folios: 'folios',
-                fechaInicio: 'fechaInicio',
-                fechaFin: 'fechaFin'
+                colorArchivador: document.getElementById('colorArchivador')?.closest('div'),
+                tipoDocumento: document.getElementById('tipoDocumento')?.closest('div'),
+                correlativo: document.getElementById('folioInicio')?.closest('div')?.parentElement,
+                folios: document.getElementById('folios')?.closest('div'),
+                fechaInicio: document.getElementById('fechaInicio')?.closest('div'),
+                fechaFin: document.getElementById('fechaFin')?.closest('div')
             };
-            Object.entries(map).forEach(([key, inputId]) => {
-                const el = document.getElementById(inputId);
+            Object.entries(map).forEach(([key, el]) => {
                 if (!el) return;
-                const wrapper = el.closest('#record-form > div');
-                if (wrapper) wrapper.classList.toggle('hidden', hidden.includes(key));
+                el.classList.toggle('hidden', hidden.includes(key));
             });
         }
 
-        function renderCustomFieldInputs() {
+        function renderCustomFieldInputs(valuesMap = {}) {
             const container = document.getElementById('custom-fields-inputs-container');
-            if (!container) return;
             const fields = getActiveCustomFields();
-            container.innerHTML = fields.map(f => `
-                <div>
-                    <label for="cf_${escapeHTML(f.id)}" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
-                        ${escapeHTML(f.label)}
-                    </label>
-                    <input type="${escapeHTML(f.type || 'text')}" id="cf_${escapeHTML(f.id)}" data-cf-id="${escapeHTML(f.id)}"
-                        placeholder="Escribir ${escapeHTML(f.label)}..."
-                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-junin-700 outline-none transition">
-                </div>
-            `).join('');
+            container.innerHTML = fields.map(f => {
+                const val = valuesMap[f.id] ?? '';
+                const inputType = f.type === 'number' ? 'number' : f.type === 'date' ? 'date' : 'text';
+                return `
+                    <div>
+                        <label for="cf_${escapeHTML(f.id)}" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
+                            ${escapeHTML(f.label)}
+                        </label>
+                        <input type="${inputType}" id="cf_${escapeHTML(f.id)}" data-custom-field-id="${escapeHTML(f.id)}" value="${escapeHTML(val)}"
+                            placeholder="${escapeHTML(f.label)}"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-junin-700 outline-none transition">
+                    </div>
+                `;
+            }).join('');
         }
 
+        function renderFieldsModalLists() {
+            const hidden = getHiddenBaseFields();
+            const baseList = document.getElementById('base-fields-list');
+            baseList.innerHTML = BASE_FIELDS.map(f => {
+                const isHidden = hidden.includes(f.id);
+                return `
+                    <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs">
+                        <span class="font-semibold ${isHidden ? 'line-through text-slate-400' : 'text-slate-700'}">
+                            ${escapeHTML(f.label)} ${f.required ? '<span class="text-rose-500">(Obligatorio)</span>' : ''}
+                        </span>
+                        ${f.required
+                            ? `<span class="text-[11px] text-slate-400">Protegido</span>`
+                            : `<button type="button" onclick="toggleBaseField('${f.id}')"
+                                class="px-2.5 py-1 rounded-lg font-bold cursor-pointer ${isHidden ? 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200' : 'bg-rose-50 text-rose-600 hover:bg-rose-100'}">
+                                ${isHidden ? 'Restaurar' : 'Ocultar'}
+                               </button>`
+                        }
+                    </div>
+                `;
+            }).join('');
+
+            const customList = document.getElementById('custom-fields-list');
+            const customFields = getActiveCustomFields();
+            if (customFields.length === 0) {
+                customList.innerHTML = `<p class="text-xs italic text-slate-400">Aún no has agregado campos personalizados.</p>`;
+            } else {
+                customList.innerHTML = customFields.map(f => `
+                    <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">
+                        <div>
+                            <span class="font-bold text-junin-900">${escapeHTML(f.label)}</span>
+                            <span class="ml-1.5 px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 text-[10px] uppercase">${escapeHTML(f.type)}</span>
+                        </div>
+                        <div class="flex items-center gap-1">
+                            <button type="button" onclick="editCustomField('${f.id}')" class="px-2 py-1 rounded-lg bg-blue-50 text-junin-700 font-bold hover:bg-blue-100 cursor-pointer">Editar</button>
+                            <button type="button" onclick="confirmDeleteCustomField('${f.id}')" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-600 font-bold hover:bg-rose-100 cursor-pointer">Eliminar</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function toggleBaseField(fieldId) {
+            const jef = getActiveJefatura();
+            if (!jef) return;
+            if (!Array.isArray(jef.hiddenBaseFields)) jef.hiddenBaseFields = [];
+            const idx = jef.hiddenBaseFields.indexOf(fieldId);
+            if (idx === -1) {
+                jef.hiddenBaseFields.push(fieldId);
+            } else {
+                jef.hiddenBaseFields.splice(idx, 1);
+            }
+            saveState();
+            applyBaseFieldVisibility();
+            renderFieldsModalLists();
+        }
+
+        function editCustomField(id) {
+            const f = getActiveCustomFields().find(item => item.id === id);
+            if (!f) return;
+            document.getElementById('edit-field-id').value = f.id;
+            document.getElementById('field-label-input').value = f.label;
+            document.getElementById('field-type-input').value = f.type || 'text';
+            document.getElementById('btn-save-field').textContent = 'Actualizar';
+            document.getElementById('btn-cancel-field-edit').classList.remove('hidden');
+        }
+
+        function resetFieldForm() {
+            document.getElementById('edit-field-id').value = '';
+            document.getElementById('field-label-input').value = '';
+            document.getElementById('field-type-input').value = 'text';
+            document.getElementById('btn-save-field').textContent = '+ Agregar';
+            document.getElementById('btn-cancel-field-edit').classList.add('hidden');
+        }
+
+        function confirmDeleteCustomField(id) {
+            const jef = getActiveJefatura();
+            if (!jef) return;
+            const f = (jef.customFields || []).find(item => item.id === id);
+            if (!f) return;
+            openConfirmModal(
+                'Eliminar campo personalizado',
+                `¿Eliminar el campo "${f.label}" de esta jefatura?`,
+                () => {
+                    jef.customFields = jef.customFields.filter(item => item.id !== id);
+                    saveState();
+                    renderFieldsModalLists();
+                    renderDetailView();
+                    showToast('Campo eliminado.', 'info');
+                }
+            );
+        }
+
+        document.getElementById('btn-manage-fields').addEventListener('click', () => {
+            resetFieldForm();
+            renderFieldsModalLists();
+            document.getElementById('fields-modal').classList.remove('hidden');
+        });
+        document.getElementById('btn-close-fields-modal').addEventListener('click', () => document.getElementById('fields-modal').classList.add('hidden'));
+        document.getElementById('btn-done-fields-modal').addEventListener('click', () => document.getElementById('fields-modal').classList.add('hidden'));
+        document.getElementById('btn-cancel-field-edit').addEventListener('click', resetFieldForm);
+
+        document.getElementById('btn-save-field').addEventListener('click', () => {
+            const jef = getActiveJefatura();
+            if (!jef) return;
+            const editId = document.getElementById('edit-field-id').value;
+            const label = document.getElementById('field-label-input').value.trim();
+            const type = document.getElementById('field-type-input').value;
+            if (!label) {
+                showToast('Escribe el nombre del campo.', 'error');
+                return;
+            }
+            if (!Array.isArray(jef.customFields)) jef.customFields = [];
+            if (editId) {
+                const f = jef.customFields.find(item => item.id === editId);
+                if (f) {
+                    f.label = label;
+                    f.type = type;
+                    showToast('Campo actualizado.');
+                }
+            } else {
+                jef.customFields.push({ id: generateId('cf'), label, type });
+                showToast('Campo agregado al formulario.');
+            }
+            saveState();
+            resetFieldForm();
+            renderFieldsModalLists();
+            renderDetailView();
+        });
+
+        // ==========================================
+        // 8. RENDERIZADO VISTA 2 (TABLAS POR AÑO)
+        // ==========================================
         function renderDetailView() {
             const jef = getActiveJefatura();
             if (!jef) return;
+            refreshColorDatalist();
+            applyBaseFieldVisibility();
+            renderCustomFieldInputs();
+
             const records = jef.records || [];
             const observations = jef.observations || [];
             const customFields = getActiveCustomFields();
-
-            refreshColorDatalist();
-            applyBaseFieldsVisibility();
-            renderCustomFieldInputs();
-
             const query = (document.getElementById('search-input').value || '').trim().toLowerCase();
 
             const filteredRecords = records.filter(r => {
                 if (!query) return true;
-                const customVals = customFields.map(f => (r.custom && r.custom[f.id]) || '').join(' ');
-                const haystack = `${r.numArchivador} ${r.color || ''} ${r.anio} ${r.tipoDocumento} ${r.folioInicio} ${r.folioFin} ${r.fechaInicio} ${r.fechaFin} ${customVals}`.toLowerCase();
+                const customText = customFields.map(f => (r.custom && r.custom[f.id]) || '').join(' ');
+                const haystack = `${r.numArchivador} ${r.color || ''} ${r.anio} ${r.tipoDocumento} ${r.folioInicio} ${r.folioFin} ${r.fechaInicio} ${r.fechaFin} ${customText}`.toLowerCase();
                 return haystack.includes(query);
             });
 
             const filteredObs = observations.filter(o => {
                 if (!query) return true;
-                const haystack = `${o.numArchivador} ${o.color || ''} ${o.anio} ${o.text}`.toLowerCase();
-                return haystack.includes(query);
+                return `${o.numArchivador} ${o.color || ''} ${o.anio} ${o.text}`.toLowerCase().includes(query);
             });
 
-            const yearsSet = new Set([
+            const years = Array.from(new Set([
                 ...filteredRecords.map(r => String(r.anio || '').trim()),
                 ...filteredObs.map(o => String(o.anio || '').trim())
-            ]);
-            const sortedYears = Array.from(yearsSet).filter(Boolean).sort((a, b) => a.localeCompare(b, 'es', { numeric: true }));
+            ])).filter(Boolean).sort((a, b) => a.localeCompare(b, 'es', { numeric: true }));
 
             const container = document.getElementById('tables-by-year-container');
-            if (sortedYears.length === 0) {
-                container.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-slate-500 text-sm">Sin archivadores registrados en esta jefatura. Agrega uno desde el formulario superior o sube un archivo CSV.</div>`;
+            if (years.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-slate-500 text-sm">
+                        No hay registros ni observaciones para mostrar en esta jefatura. Agrega el primero con el formulario superior.
+                    </div>
+                `;
             } else {
-                const customHeadersHTML = customFields.map(f => `<th class="px-3 py-3 text-center">${escapeHTML(f.label)}</th>`).join('');
-                const colSpanTotal = 7 + customFields.length;
-
-                container.innerHTML = sortedYears.map(year => {
+                const colSpan = 7 + customFields.length;
+                container.innerHTML = years.map(year => {
                     const yRecords = filteredRecords.filter(r => String(r.anio || '').trim() === year).sort(sortByArchAndColor);
                     const yObs = filteredObs.filter(o => String(o.anio || '').trim() === year).sort(sortByArchAndColor);
                     const totalFoliosYear = yRecords.reduce((acc, r) => acc + (parseInt(r.folios, 10) || 0), 0);
 
+                    const customHeaders = customFields.map(f => `<th class="px-3 py-3 text-center">${escapeHTML(f.label)}</th>`).join('');
                     const rowsHTML = yRecords.length === 0
-                        ? `<tr><td colspan="${colSpanTotal}" class="px-4 py-6 text-center text-xs text-slate-400 italic">Sin archivadores registrados para el año ${escapeHTML(year)}.</td></tr>`
+                        ? `<tr><td colspan="${colSpan}" class="px-4 py-6 text-center text-xs text-slate-400 italic">Sin archivadores registrados para el año ${escapeHTML(year)}.</td></tr>`
                         : yRecords.map(r => {
                             const rango = (r.folioInicio || r.folioFin) ? `${escapeHTML(r.folioInicio || '1')} - ${escapeHTML(r.folioFin || '')}` : '-';
                             const fechas = (r.fechaInicio || r.fechaFin)
@@ -1010,7 +1447,7 @@
                             const colorBadge = r.color
                                 ? `<span class="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold text-white" style="background-color:${getColorHex(r.color)}">${escapeHTML(r.color)}</span>`
                                 : '';
-                            const customCellsHTML = customFields.map(f => `<td class="px-3 py-3 text-center text-slate-700 align-middle">${escapeHTML((r.custom && r.custom[f.id]) || '-')}</td>`).join('');
+                            const customCells = customFields.map(f => `<td class="px-3 py-3 text-center text-xs text-slate-700 align-middle">${escapeHTML((r.custom && r.custom[f.id]) || '-')}</td>`).join('');
 
                             return `
                                 <tr class="border-t border-slate-100 hover:bg-blue-50/40 transition">
@@ -1023,7 +1460,7 @@
                                     <td class="px-3 py-3 text-center font-medium text-slate-700 align-middle whitespace-nowrap">${rango}</td>
                                     <td class="px-3 py-3 text-center text-xs text-slate-700 align-middle whitespace-nowrap">${fechas}</td>
                                     <td class="px-3 py-3 text-center font-bold text-emerald-700 align-middle">${r.folios ? r.folios : '-'}</td>
-                                    ${customCellsHTML}
+                                    ${customCells}
                                     <td class="px-3 py-3 text-center align-middle no-print">
                                         <div class="flex items-center justify-center gap-1.5">
                                             <button type="button" onclick="editRecord('${r.id}')" title="Editar archivador"
@@ -1032,7 +1469,7 @@
                                                     <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
                                                 </svg>
                                             </button>
-                                            <button type="button" onclick="deleteRecord('${r.id}')" title="Eliminar archivador"
+                                            <button type="button" onclick="confirmDeleteRecord('${r.id}')" title="Eliminar archivador"
                                                 class="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 cursor-pointer">
                                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7h6m-7 0a1 1 0 011-1h4a1 1 0 011 1"/>
@@ -1059,7 +1496,7 @@
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
                                         </svg>
                                     </button>
-                                    <button type="button" onclick="deleteObservation('${o.id}')" title="Eliminar observación"
+                                    <button type="button" onclick="confirmDeleteObservation('${o.id}')" title="Eliminar observación"
                                         class="p-1 rounded-lg text-rose-500 hover:bg-rose-100 cursor-pointer">
                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
@@ -1075,6 +1512,7 @@
                                 <h2 class="text-base font-extrabold text-junin-900 uppercase tracking-wide">AÑO ${escapeHTML(year)}</h2>
                                 <span class="text-xs font-semibold text-slate-600">${yRecords.length} registro(s) | ${totalFoliosYear} folio(s)</span>
                             </div>
+
                             <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
                                 <div class="overflow-x-auto">
                                     <table class="w-full text-sm border-collapse min-w-[680px]">
@@ -1086,7 +1524,7 @@
                                                 <th class="px-3 py-3 text-center w-36">Correlativo Numérico<br>(001-NN)</th>
                                                 <th class="px-3 py-3 text-center w-36">Fechas Extremas<br>(DD/MM/AAAA)</th>
                                                 <th class="px-3 py-3 text-center w-20">Folios</th>
-                                                ${customHeadersHTML}
+                                                ${customHeaders}
                                                 <th class="px-3 py-3 text-center w-24 no-print">Acciones</th>
                                             </tr>
                                         </thead>
@@ -1094,9 +1532,12 @@
                                     </table>
                                 </div>
                             </div>
+
                             <div id="obs-section-${escapeHTML(year)}" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
                                 <div class="flex items-center justify-between mb-3">
-                                    <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wide text-slate-800">OBSERVACIONES — AÑO ${escapeHTML(year)}:</h3>
+                                    <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wide text-slate-800">
+                                        OBSERVACIONES — AÑO ${escapeHTML(year)}:
+                                    </h3>
                                     <span class="text-xs text-slate-500 font-medium">${yObs.length} observación(es)</span>
                                 </div>
                                 ${obsHTML}
@@ -1118,201 +1559,36 @@
                 if (yCmp !== 0) return yCmp;
                 return sortByArchAndColor(a, b);
             });
-            select.innerHTML = sortedForSelect.length === 0
-                ? `<option value="">Sin archivadores disponibles</option>`
-                : sortedForSelect.map(r => `<option value="${r.id}">${escapeHTML(`Arch. ${formatArchLabel(r.numArchivador, r.color)} - ${r.anio}`)}</option>`).join('');
-            if (prevValue && sortedForSelect.some(r => r.id === prevValue)) select.value = prevValue;
-        }
 
-        // ==========================================
-        // 7. GESTIÓN DE CAMPOS DEL FORMULARIO
-        // ==========================================
-        function openFieldsModal() {
-            resetFieldForm();
-            renderCustomFieldsList();
-            document.getElementById('fields-modal').classList.remove('hidden');
-        }
-
-        function closeFieldsModal() {
-            document.getElementById('fields-modal').classList.add('hidden');
-        }
-
-        function resetFieldForm() {
-            document.getElementById('edit-field-id').value = '';
-            document.getElementById('field-label-input').value = '';
-            document.getElementById('field-type-input').value = 'text';
-            document.getElementById('btn-save-field').textContent = '+ Agregar';
-            document.getElementById('btn-cancel-field-edit').classList.add('hidden');
-        }
-
-        function renderCustomFieldsList() {
-            const baseList = document.getElementById('base-fields-list');
-            if (baseList) {
-                const hidden = getHiddenBaseFields();
-                baseList.innerHTML = BASE_FIELDS_DEF.map(f => {
-                    const isHidden = hidden.includes(f.key);
-                    const statusBadge = f.required
-                        ? `<span class="text-[10px] font-bold text-slate-400 px-2 py-0.5 rounded-full bg-slate-100">Obligatorio</span>`
-                        : isHidden
-                            ? `<button type="button" onclick="restoreBaseField('${escapeHTML(f.key)}')" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold cursor-pointer">Restaurar</button>`
-                            : `<button type="button" onclick="removeBaseField('${escapeHTML(f.key)}')" title="Eliminar campo del formulario" class="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 cursor-pointer">
-                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7h6m-7 0a1 1 0 011-1h4a1 1 0 011 1"/>
-                                    </svg>
-                               </button>`;
-                    return `
-                        <div class="flex items-center justify-between gap-2 bg-white border border-slate-200 rounded-xl px-3 py-2 ${isHidden ? 'opacity-60' : ''}">
-                            <div>
-                                <p class="text-xs sm:text-sm font-bold text-slate-800 ${isHidden ? 'line-through' : ''}">${escapeHTML(f.label)}</p>
-                                <p class="text-[10px] text-slate-500">${isHidden ? 'Oculto en el formulario' : 'Campo base activo'}</p>
-                            </div>
-                            <div class="shrink-0">${statusBadge}</div>
-                        </div>
-                    `;
-                }).join('');
-            }
-
-            const list = document.getElementById('custom-fields-list');
-            if (!list) return;
-            const fields = getActiveCustomFields();
-            if (fields.length === 0) {
-                list.innerHTML = `<p class="text-xs text-slate-400 italic text-center py-3">No hay campos personalizados aún.</p>`;
-                return;
-            }
-            const typeLabel = { text: 'Texto', number: 'Número', date: 'Fecha' };
-            list.innerHTML = fields.map(f => `
-                <div class="flex items-center justify-between gap-2 bg-white border border-slate-200 rounded-xl px-3 py-2">
-                    <div>
-                        <p class="text-xs sm:text-sm font-bold text-slate-800">${escapeHTML(f.label)}</p>
-                        <p class="text-[10px] text-slate-500">Tipo: ${typeLabel[f.type] || 'Texto'}</p>
-                    </div>
-                    <div class="flex items-center gap-1 shrink-0">
-                        <button type="button" onclick="editCustomField('${escapeHTML(f.id)}')" title="Editar campo"
-                            class="p-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-junin-700 cursor-pointer">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
-                            </svg>
-                        </button>
-                        <button type="button" onclick="deleteCustomField('${escapeHTML(f.id)}')" title="Eliminar campo"
-                            class="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 cursor-pointer">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7h6m-7 0a1 1 0 011-1h4a1 1 0 011 1"/>
-                            </svg>
-                        </button>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        function removeBaseField(key) {
-            const jef = getActiveJefatura();
-            if (!jef) return;
-            const def = BASE_FIELDS_DEF.find(f => f.key === key);
-            if (!def || def.required) return;
-            openConfirmModal(
-                '¿Eliminar campo del formulario?',
-                `Se ocultará el campo "${def.label}" del formulario de esta jefatura. Podrás restaurarlo cuando quieras desde aquí.`,
-                () => {
-                    if (!Array.isArray(jef.hiddenBaseFields)) jef.hiddenBaseFields = [];
-                    if (!jef.hiddenBaseFields.includes(key)) jef.hiddenBaseFields.push(key);
-                    saveData();
-                    renderCustomFieldsList();
-                    renderDetailView();
-                    showToast(`Campo "${def.label}" retirado del formulario.`, 'info');
-                }
-            );
-        }
-
-        function restoreBaseField(key) {
-            const jef = getActiveJefatura();
-            if (!jef) return;
-            jef.hiddenBaseFields = getHiddenBaseFields().filter(k => k !== key);
-            saveData();
-            renderCustomFieldsList();
-            renderDetailView();
-            showToast('Campo restaurado en el formulario.');
-        }
-
-        function editCustomField(id) {
-            const f = getActiveCustomFields().find(item => item.id === id);
-            if (!f) return;
-            document.getElementById('edit-field-id').value = f.id;
-            document.getElementById('field-label-input').value = f.label;
-            document.getElementById('field-type-input').value = f.type || 'text';
-            document.getElementById('btn-save-field').textContent = 'Actualizar';
-            document.getElementById('btn-cancel-field-edit').classList.remove('hidden');
-        }
-
-        function deleteCustomField(id) {
-            const jef = getActiveJefatura();
-            if (!jef) return;
-            const field = getActiveCustomFields().find(f => f.id === id);
-            if (!field) return;
-            openConfirmModal(
-                '¿Eliminar campo personalizado?',
-                `Se eliminará el campo "${field.label}" del formulario y de todos los registros de esta jefatura.`,
-                () => {
-                    jef.customFields = getActiveCustomFields().filter(f => f.id !== id);
-                    (jef.records || []).forEach(r => {
-                        if (r.custom && r.custom[id] !== undefined) delete r.custom[id];
-                    });
-                    resetFieldForm();
-                    saveData();
-                    renderCustomFieldsList();
-                    renderDetailView();
-                    showToast('Campo eliminado del formulario.', 'info');
-                }
-            );
-        }
-
-        document.getElementById('btn-manage-fields').addEventListener('click', openFieldsModal);
-        document.getElementById('btn-close-fields-modal').addEventListener('click', closeFieldsModal);
-        document.getElementById('btn-done-fields-modal').addEventListener('click', closeFieldsModal);
-        document.getElementById('btn-cancel-field-edit').addEventListener('click', resetFieldForm);
-
-        document.getElementById('btn-save-field').addEventListener('click', () => {
-            const jef = getActiveJefatura();
-            if (!jef) return;
-            const editId = document.getElementById('edit-field-id').value;
-            const label = document.getElementById('field-label-input').value.trim();
-            const type = document.getElementById('field-type-input').value;
-            if (!label) {
-                showToast('Escribe el nombre del campo.', 'error');
-                return;
-            }
-            if (!Array.isArray(jef.customFields)) jef.customFields = [];
-            if (editId) {
-                const idx = jef.customFields.findIndex(f => f.id === editId);
-                if (idx !== -1) {
-                    jef.customFields[idx].label = label;
-                    jef.customFields[idx].type = type;
-                    showToast('Campo actualizado.');
-                }
+            if (sortedForSelect.length === 0) {
+                select.innerHTML = `<option value="">Sin archivadores disponibles</option>`;
             } else {
-                jef.customFields.push({ id: generateId('cf'), label, type });
-                showToast(`Campo "${label}" agregado al formulario.`);
+                select.innerHTML = sortedForSelect.map(r => {
+                    const label = `Arch. ${formatArchLabel(r.numArchivador, r.color)} - ${r.anio}`;
+                    return `<option value="${r.id}">${escapeHTML(label)}</option>`;
+                }).join('');
+                if (prevValue && sortedForSelect.some(r => r.id === prevValue)) {
+                    select.value = prevValue;
+                }
             }
-            resetFieldForm();
-            saveData();
-            renderCustomFieldsList();
-            renderDetailView();
-        });
+        }
 
         // ==========================================
-        // 8. CRUD DE ARCHIVADORES Y COLORES
+        // 9. CRUD ARCHIVADORES, COLORES Y OBSERVACIONES
         // ==========================================
         document.getElementById('btnAgregarColor').addEventListener('click', () => {
             const nameInput = document.getElementById('nuevoColorNombre');
             const hexInput = document.getElementById('nuevoColorHex');
             const msg = document.getElementById('colorMsg');
             const name = nameInput.value.trim();
+
             if (!name) {
                 showToast('Escribe el nombre del color de jefatura.', 'error');
                 return;
             }
-            if (!customColors.some(c => c.name.toLowerCase() === name.toLowerCase())) {
-                customColors.push({ name, hex: hexInput.value });
-                saveData();
+            if (!state.colors.some(c => c.name.toLowerCase() === name.toLowerCase())) {
+                state.colors.push({ name, hex: hexInput.value });
+                saveState();
                 refreshColorDatalist();
             }
             document.getElementById('colorArchivador').value = name;
@@ -1337,6 +1613,7 @@
             e.preventDefault();
             const jef = getActiveJefatura();
             if (!jef) return;
+
             const editId = document.getElementById('edit-record-id').value;
             const numArchivador = document.getElementById('numArchivador').value.trim();
             const color = document.getElementById('colorArchivador').value.trim();
@@ -1352,36 +1629,35 @@
                 showToast('Completa el N° de Archivador y el Año.', 'error');
                 return;
             }
-            if (color && !customColors.some(c => c.name.toLowerCase() === color.toLowerCase())) {
-                customColors.push({ name: color, hex: '#475569' });
+
+            if (color && !state.colors.some(c => c.name.toLowerCase() === color.toLowerCase())) {
+                state.colors.push({ name: color, hex: '#475569' });
             }
 
             const custom = {};
             getActiveCustomFields().forEach(f => {
-                const el = document.getElementById(`cf_${f.id}`);
-                if (el) custom[f.id] = el.value.trim();
+                const input = document.getElementById(`cf_${f.id}`);
+                custom[f.id] = input ? input.value.trim() : '';
             });
 
+            const recordObj = { id: editId || generateId('rec'), numArchivador, color, anio, tipoDocumento, folioInicio, folioFin, fechaInicio, fechaFin, folios, custom };
             if (editId) {
                 const idx = jef.records.findIndex(r => r.id === editId);
-                if (idx !== -1) {
-                    jef.records[idx] = { id: editId, numArchivador, color, anio, tipoDocumento, folioInicio, folioFin, fechaInicio, fechaFin, folios, custom };
-                    showToast('Archivador actualizado correctamente.');
-                }
+                if (idx !== -1) jef.records[idx] = recordObj;
+                showToast('Archivador actualizado.');
             } else {
-                jef.records.push({ id: generateId('rec'), numArchivador, color, anio, tipoDocumento, folioInicio, folioFin, fechaInicio, fechaFin, folios, custom });
-                showToast('Archivador registrado correctamente.');
+                jef.records.push(recordObj);
+                showToast('Archivador registrado.');
             }
 
-            resetForm();
-            saveData();
+            resetRecordForm();
+            saveState();
             renderDetailView();
         });
 
         function editRecord(id) {
             const jef = getActiveJefatura();
-            if (!jef) return;
-            const r = jef.records.find(item => item.id === id);
+            const r = jef?.records.find(item => item.id === id);
             if (!r) return;
             document.getElementById('edit-record-id').value = r.id;
             document.getElementById('numArchivador').value = r.numArchivador;
@@ -1393,51 +1669,46 @@
             document.getElementById('fechaInicio').value = r.fechaInicio;
             document.getElementById('fechaFin').value = r.fechaFin;
             document.getElementById('folios').value = r.folios || '';
-            getActiveCustomFields().forEach(f => {
-                const el = document.getElementById(`cf_${f.id}`);
-                if (el) el.value = (r.custom && r.custom[f.id]) || '';
-            });
+            renderCustomFieldInputs(r.custom || {});
             document.getElementById('form-title').textContent = `Editando Archivador ${formatArchLabel(r.numArchivador, r.color)} (${r.anio})`;
             document.getElementById('btn-submit-record').textContent = 'Actualizar Archivador';
             document.getElementById('btn-cancel-edit').classList.remove('hidden');
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        function deleteRecord(id) {
+        function confirmDeleteRecord(id) {
             const jef = getActiveJefatura();
-            if (!jef) return;
-            const r = jef.records.find(item => item.id === id);
+            const r = jef?.records.find(item => item.id === id);
             if (!r) return;
             openConfirmModal(
-                '¿Eliminar archivador?',
-                `Se eliminará el Archivador ${formatArchLabel(r.numArchivador, r.color)} (${r.anio}) de esta tabla.`,
+                'Eliminar archivador',
+                `¿Eliminar el Archivador ${formatArchLabel(r.numArchivador, r.color)} (${r.anio})?`,
                 () => {
                     jef.records = jef.records.filter(item => item.id !== id);
-                    saveData();
+                    saveState();
                     renderDetailView();
                     showToast('Archivador eliminado.', 'info');
                 }
             );
         }
 
-        function resetForm() {
+        function resetRecordForm() {
             document.getElementById('record-form').reset();
             document.getElementById('edit-record-id').value = '';
             document.getElementById('form-title').textContent = 'Nuevo Registro de Archivador';
             document.getElementById('btn-submit-record').textContent = '+ Guardar Archivador';
             document.getElementById('btn-cancel-edit').classList.add('hidden');
         }
-        document.getElementById('btn-cancel-edit').addEventListener('click', resetForm);
+        document.getElementById('btn-cancel-edit').addEventListener('click', resetRecordForm);
 
-        // ==========================================
-        // 9. CRUD DE OBSERVACIONES
-        // ==========================================
+        // Observaciones
         document.getElementById('btn-quick-obs-add').addEventListener('click', () => {
             const jef = getActiveJefatura();
             if (!jef) return;
             const recordId = document.getElementById('quick-obs-record').value;
             const textInput = document.getElementById('quick-obs-text');
             const text = textInput.value.trim();
+
             if (!recordId) return showToast('Selecciona un archivador primero.', 'error');
             if (!text) return showToast('Escribe el detalle de la observación.', 'error');
             const rec = jef.records.find(r => r.id === recordId);
@@ -1452,7 +1723,7 @@
                 text
             });
             textInput.value = '';
-            saveData();
+            saveState();
             renderDetailView();
             showToast(`Observación agregada al Año ${year}.`);
             const target = document.getElementById(`obs-section-${year}`);
@@ -1461,8 +1732,7 @@
 
         function openEditObsModal(id) {
             const jef = getActiveJefatura();
-            if (!jef) return;
-            const obs = jef.observations.find(o => o.id === id);
+            const obs = jef?.observations.find(o => o.id === id);
             if (!obs) return;
             document.getElementById('edit-obs-id').value = obs.id;
             document.getElementById('edit-obs-num').value = obs.numArchivador;
@@ -1471,6 +1741,7 @@
             document.getElementById('edit-obs-text').value = obs.text;
             document.getElementById('edit-obs-modal').classList.remove('hidden');
         }
+
         function closeEditObsModal() {
             document.getElementById('edit-obs-modal').classList.add('hidden');
         }
@@ -1485,28 +1756,30 @@
             const anio = String(document.getElementById('edit-obs-year').value).trim();
             const color = document.getElementById('edit-obs-color').value.trim();
             const text = document.getElementById('edit-obs-text').value.trim();
-            if (!numArchivador || !anio || !text) return showToast('Completa N° de archivador, año y observación.', 'error');
+
+            if (!numArchivador || !anio || !text) {
+                return showToast('Completa N° de archivador, año y observación.', 'error');
+            }
             const idx = jef.observations.findIndex(o => o.id === id);
             if (idx !== -1) {
                 jef.observations[idx] = { id, numArchivador, color, anio, text };
-                saveData();
+                saveState();
                 renderDetailView();
                 closeEditObsModal();
                 showToast(`Observación actualizada en Año ${anio}.`);
             }
         });
 
-        function deleteObservation(id) {
+        function confirmDeleteObservation(id) {
             const jef = getActiveJefatura();
-            if (!jef) return;
-            const obs = jef.observations.find(o => o.id === id);
+            const obs = jef?.observations.find(o => o.id === id);
             if (!obs) return;
             openConfirmModal(
-                '¿Eliminar observación?',
-                `Se eliminará la observación del Archivador ${formatArchLabel(obs.numArchivador, obs.color)} (${obs.anio}).`,
+                'Eliminar observación',
+                `¿Eliminar esta observación del Archivador ${formatArchLabel(obs.numArchivador, obs.color)} (${obs.anio})?`,
                 () => {
                     jef.observations = jef.observations.filter(o => o.id !== id);
-                    saveData();
+                    saveState();
                     renderDetailView();
                     showToast('Observación eliminada.', 'info');
                 }
@@ -1514,63 +1787,59 @@
         }
 
         // ==========================================
-        // 10. EXPORTAR E IMPORTAR CSV (CON CAMPOS EXTRA)
+        // 10. EXPORTAR E IMPORTAR CSV
         // ==========================================
-        function csvEscape(val) {
-            const s = String(val ?? '');
-            return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-        }
-
-        function parseCSVLine(line) {
-            const result = [];
-            let cur = '';
-            let inQuotes = false;
-            for (let i = 0; i < line.length; i++) {
-                const ch = line[i];
-                if (inQuotes) {
-                    if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
-                    else if (ch === '"') inQuotes = false;
-                    else cur += ch;
-                } else {
-                    if (ch === '"') inQuotes = true;
-                    else if (ch === ',') { result.push(cur); cur = ''; }
-                    else cur += ch;
-                }
-            }
-            result.push(cur);
-            return result;
-        }
-
         function exportJefaturaCSV() {
             const jef = getActiveJefatura();
             if (!jef) return;
             const customFields = getActiveCustomFields();
-            const headers = ['SECCION', 'NUM_ARCHIVADOR', 'COLOR', 'ANIO', 'TIPO_DOCUMENTO', 'FOLIO_INICIO', 'FOLIO_FIN', 'FECHA_INICIO', 'FECHA_FIN', 'FOLIOS', 'OBSERVACION', ...customFields.map(f => `EXTRA:${f.label}`)];
-            const lines = [headers.map(csvEscape).join(',')];
+            const headers = [
+                'SECCION', 'NUM_ARCHIVADOR', 'COLOR', 'ANIO', 'TIPO_DOCUMENTO',
+                'FOLIO_INICIO', 'FOLIO_FIN', 'FECHA_INICIO', 'FECHA_FIN', 'FOLIOS', 'OBSERVACION',
+                ...customFields.map(f => `EXTRA:${f.label}`)
+            ];
+            const rows = [headers.map(escapeCSV).join(',')];
 
             (jef.records || []).forEach(r => {
-                lines.push([
+                rows.push([
                     'REGISTRO', r.numArchivador, r.color || '', r.anio, r.tipoDocumento || '',
                     r.folioInicio || '', r.folioFin || '', r.fechaInicio || '', r.fechaFin || '',
                     r.folios || 0, '',
                     ...customFields.map(f => (r.custom && r.custom[f.id]) || '')
-                ].map(csvEscape).join(','));
+                ].map(escapeCSV).join(','));
             });
             (jef.observations || []).forEach(o => {
-                lines.push([
-                    'OBSERVACION', o.numArchivador, o.color || '', o.anio, '', '', '', '', '', '', o.text || '',
+                rows.push([
+                    'OBSERVACION', o.numArchivador, o.color || '', o.anio, '', '', '', '', '', '', o.text,
                     ...customFields.map(() => '')
-                ].map(csvEscape).join(','));
+                ].map(escapeCSV).join(','));
             });
 
-            const safeName = jef.name.replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑ_-]+/g, '_');
-            const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+            const safeName = jef.name.replace(/[^a-zA-Z0-9_-]+/g, '_');
+            const blob = new Blob(['\uFEFF' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
             const a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
             a.download = `Archivadores_${safeName}.csv`;
             a.click();
             URL.revokeObjectURL(a.href);
-            showToast('CSV exportado correctamente.');
+            showToast('Archivo CSV exportado.');
+        }
+
+        function parseCSVLine(line) {
+            const res = [];
+            let cur = '';
+            let inQuotes = false;
+            for (let i = 0; i < line.length; i++) {
+                const ch = line[i];
+                if (ch === '"') {
+                    if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; }
+                    else inQuotes = !inQuotes;
+                } else if (ch === ',' && !inQuotes) {
+                    res.push(cur); cur = '';
+                } else cur += ch;
+            }
+            res.push(cur);
+            return res;
         }
 
         function importJefaturaCSV(file) {
@@ -1580,42 +1849,39 @@
             reader.onload = e => {
                 try {
                     const text = String(e.target.result || '').replace(/^\uFEFF/, '');
-                    const rawLines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
-                    if (rawLines.length < 2) {
-                        showToast('El archivo CSV está vacío o no tiene datos.', 'error');
-                        return;
-                    }
-                    const headerCols = parseCSVLine(rawLines[0]).map(h => h.trim());
-                    if (!Array.isArray(jef.customFields)) jef.customFields = [];
-                    const extraMap = [];
-                    headerCols.forEach((col, idx) => {
-                        if (col.startsWith('EXTRA:')) {
-                            const label = col.slice(6).trim();
-                            if (!label) return;
-                            let found = jef.customFields.find(f => f.label.toLowerCase() === label.toLowerCase());
-                            if (!found) {
-                                found = { id: generateId('cf'), label, type: 'text' };
-                                jef.customFields.push(found);
+                    const lines = text.split(/\r?\n/).filter(l => l.trim() !== '');
+                    if (lines.length < 2) return showToast('El CSV no contiene registros.', 'error');
+
+                    const headers = parseCSVLine(lines[0]).map(h => h.trim());
+                    const newRecords = [];
+                    const newObs = [];
+                    const extraCols = [];
+
+                    headers.forEach((h, idx) => {
+                        if (h.startsWith('EXTRA:')) {
+                            const label = h.slice(6).trim();
+                            let field = jef.customFields.find(cf => cf.label.toLowerCase() === label.toLowerCase());
+                            if (!field) {
+                                field = { id: generateId('cf'), label, type: 'text' };
+                                jef.customFields.push(field);
                             }
-                            extraMap.push({ colIdx: idx, fieldId: found.id });
+                            extraCols.push({ idx, id: field.id });
                         }
                     });
 
-                    const newRecords = [];
-                    const newObs = [];
-                    for (let i = 1; i < rawLines.length; i++) {
-                        const cols = parseCSVLine(rawLines[i]);
+                    for (let i = 1; i < lines.length; i++) {
+                        const cols = parseCSVLine(lines[i]);
                         const seccion = (cols[0] || '').trim().toUpperCase();
                         const numArchivador = (cols[1] || '').trim();
                         const color = (cols[2] || '').trim();
                         const anio = (cols[3] || '').trim();
                         if (!numArchivador || !anio) continue;
+
                         if (seccion === 'OBSERVACION') {
-                            const obsText = (cols[10] || '').trim();
-                            if (obsText) newObs.push({ id: generateId('obs'), numArchivador, color, anio, text: obsText });
+                            newObs.push({ id: generateId('obs'), numArchivador, color, anio, text: (cols[10] || '').trim() });
                         } else {
                             const custom = {};
-                            extraMap.forEach(m => { custom[m.fieldId] = (cols[m.colIdx] || '').trim(); });
+                            extraCols.forEach(ec => { custom[ec.id] = (cols[ec.idx] || '').trim(); });
                             newRecords.push({
                                 id: generateId('rec'),
                                 numArchivador,
@@ -1632,77 +1898,177 @@
                         }
                     }
 
-                    if (newRecords.length === 0 && newObs.length === 0) {
-                        showToast('No se encontraron registros válidos en el CSV.', 'error');
-                        return;
-                    }
                     jef.records = newRecords;
                     jef.observations = newObs;
-                    saveData();
+                    saveState();
                     renderDetailView();
-                    showToast(`CSV cargado: ${newRecords.length} registro(s) y ${newObs.length} observación(es).`);
+                    showToast(`CSV importado: ${newRecords.length} archivadores y ${newObs.length} observaciones.`);
                 } catch (err) {
-                    showToast('Error al procesar el archivo CSV.', 'error');
+                    showToast('Error al leer el archivo CSV.', 'error');
                 }
             };
-            reader.readAsText(file, 'UTF-8');
+            reader.readAsText(file, 'utf-8');
         }
 
         document.getElementById('btn-export-csv').addEventListener('click', exportJefaturaCSV);
-        document.getElementById('btn-import-csv').addEventListener('click', () => {
-            const input = document.getElementById('csv-file-input');
-            input.value = '';
-            input.click();
-        });
+        document.getElementById('btn-import-csv').addEventListener('click', () => document.getElementById('csv-file-input').click());
         document.getElementById('csv-file-input').addEventListener('change', e => {
-            const file = e.target.files && e.target.files[0];
-            if (file) importJefaturaCSV(file);
+            if (e.target.files?.[0]) {
+                importJefaturaCSV(e.target.files[0]);
+                e.target.value = '';
+            }
         });
 
         // ==========================================
-        // 10.5. EXPORTAR A WORD (.DOC HORIZONTAL)
+        // 10.5. EXPORTAR A WORD (.DOCX REAL HORIZONTAL)
         // ==========================================
-        function exportJefaturaDOC() {
+        async function exportJefaturaDOC() {
             const jef = getActiveJefatura();
             if (!jef) return;
-            const bodyContent = buildPrintableHTML();
-            const safeName = jef.name.replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑ_-]+/g, '_');
 
-            const docHTML = `
-                <html xmlns:o="urn:schemas-microsoft-com:office:office"
-                      xmlns:w="urn:schemas-microsoft-com:office:word"
-                      xmlns="http://www.w3.org/TR/REC-html40">
-                <head>
-                    <meta charset="utf-8">
-                    <title>Transferencia - ${escapeHTML(jef.name)}</title>
-                    <style>
-                        @page Section1 {
-                            size: 29.7cm 21.0cm;
-                            mso-page-orientation: landscape;
-                            margin: 1.2cm 1.2cm 1.2cm 1.2cm;
-                        }
-                        div.Section1 { page: Section1; }
-                        body { font-family: Arial, sans-serif; color: #1e293b; }
-                        table { width: 100%; border-collapse: collapse; font-size: 10pt; }
-                        th, td { border: 1px solid #94a3b8; padding: 5px; }
-                        th { background-color: #1e3a8a; color: #ffffff; }
-                    </style>
-                </head>
-                <body>
-                    <div class="Section1">
-                        ${bodyContent}
-                    </div>
-                </body>
-                </html>
-            `;
+            if (!window.docx) {
+                showToast('La librería de Word aún está cargando o no hay conexión. Intenta de nuevo.', 'error');
+                return;
+            }
 
-            const blob = new Blob(['\uFEFF' + docHTML], { type: 'application/msword;charset=utf-8' });
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(blob);
-            a.download = `Transferencia_${safeName}.doc`;
-            a.click();
-            URL.revokeObjectURL(a.href);
-            showToast('Archivo Word (.doc) descargado en formato horizontal.');
+            try {
+                const {
+                    Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell,
+                    WidthType, AlignmentType, HeadingLevel, PageOrientation, BorderStyle, ShadingType
+                } = window.docx;
+
+                const records = jef.records || [];
+                const observations = jef.observations || [];
+                const customFields = getActiveCustomFields();
+
+                const years = Array.from(new Set([
+                    ...records.map(r => String(r.anio).trim()),
+                    ...observations.map(o => String(o.anio).trim())
+                ])).filter(Boolean).sort((a, b) => a.localeCompare(b, 'es', { numeric: true }));
+
+                const cellBorders = {
+                    top: { style: BorderStyle.SINGLE, size: 4, color: 'CBD5E1' },
+                    bottom: { style: BorderStyle.SINGLE, size: 4, color: 'CBD5E1' },
+                    left: { style: BorderStyle.SINGLE, size: 4, color: 'CBD5E1' },
+                    right: { style: BorderStyle.SINGLE, size: 4, color: 'CBD5E1' }
+                };
+
+                const sections = (years.length ? years : ['SIN_DATOS']).map(year => {
+                    const yRecords = year === 'SIN_DATOS' ? [] : records.filter(r => String(r.anio).trim() === year).sort(sortByArchAndColor);
+                    const yObs = year === 'SIN_DATOS' ? [] : observations.filter(o => String(o.anio).trim() === year).sort(sortByArchAndColor);
+
+                    const headers = [
+                        'N° DE ARCHIVADOR', 'AÑO', 'TIPO DE DOCUMENTO',
+                        'CORRELATIVO (001-NN)', 'FECHAS EXTREMAS', 'FOLIOS',
+                        ...customFields.map(f => f.label.toUpperCase())
+                    ];
+
+                    const headerRow = new TableRow({
+                        tableHeader: true,
+                        children: headers.map(text => new TableCell({
+                            borders: cellBorders,
+                            shading: { fill: '1E3A8A', type: ShadingType.CLEAR },
+                            children: [
+                                new Paragraph({
+                                    alignment: AlignmentType.CENTER,
+                                    children: [new TextRun({ text, bold: true, color: 'FFFFFF', size: 16, font: 'Arial' })]
+                                })
+                            ]
+                        }))
+                    });
+
+                    const dataRows = yRecords.map(r => {
+                        const cellsText = [
+                            formatArchLabel(r.numArchivador, r.color),
+                            String(r.anio || ''),
+                            String(r.tipoDocumento || '(Vacío)'),
+                            (r.folioInicio || r.folioFin) ? `${r.folioInicio || '1'} - ${r.folioFin || ''}` : '-',
+                            (r.fechaInicio || r.fechaFin) ? `${r.fechaInicio || '-'} / ${r.fechaFin || '-'}` : '-',
+                            r.folios ? String(r.folios) : '-',
+                            ...customFields.map(f => String((r.custom && r.custom[f.id]) || '-'))
+                        ];
+
+                        return new TableRow({
+                            children: cellsText.map((val, idx) => new TableCell({
+                                borders: cellBorders,
+                                children: [
+                                    new Paragraph({
+                                        alignment: idx === 2 ? AlignmentType.LEFT : AlignmentType.CENTER,
+                                        children: [new TextRun({ text: val, bold: idx === 0 || idx === 5, size: 16, font: 'Arial' })]
+                                    })
+                                ]
+                            }))
+                        });
+                    });
+
+                    const children = [
+                        new Paragraph({
+                            children: [new TextRun({ text: `GOBIERNO REGIONAL DE JUNÍN — ${jef.name.toUpperCase()}`, bold: true, size: 18, color: '475569', font: 'Arial' })]
+                        }),
+                        new Paragraph({
+                            heading: HeadingLevel.HEADING_2,
+                            spacing: { after: 160 },
+                            children: [new TextRun({
+                                text: year === 'SIN_DATOS'
+                                    ? 'REGISTRO DE TRANSFERENCIA DE ARCHIVADORES'
+                                    : `REGISTRO DE TRANSFERENCIA DE ARCHIVADORES — AÑO ${year}`,
+                                bold: true, size: 24, color: '0F2557', font: 'Arial'
+                            })]
+                        }),
+                        new Table({
+                            width: { size: 100, type: WidthType.PERCENTAGE },
+                            rows: [headerRow, ...dataRows]
+                        }),
+                        new Paragraph({
+                            spacing: { before: 180, after: 80 },
+                            children: [new TextRun({
+                                text: year === 'SIN_DATOS' ? 'OBSERVACIONES:' : `OBSERVACIONES — AÑO ${year}:`,
+                                bold: true, size: 18, color: '0F2557', font: 'Arial'
+                            })]
+                        })
+                    ];
+
+                    if (yObs.length === 0) {
+                        children.push(new Paragraph({
+                            children: [new TextRun({ text: 'Sin observaciones registradas.', italics: true, size: 16, color: '64748B', font: 'Arial' })]
+                        }));
+                    } else {
+                        yObs.forEach(o => {
+                            children.push(new Paragraph({
+                                spacing: { after: 40 },
+                                children: [
+                                    new TextRun({ text: `• [Arch. ${formatArchLabel(o.numArchivador, o.color)} - ${o.anio}] `, bold: true, size: 16, font: 'Arial' }),
+                                    new TextRun({ text: String(o.text || ''), size: 16, font: 'Arial' })
+                                ]
+                            }));
+                        });
+                    }
+
+                    return {
+                        properties: {
+                            page: {
+                                size: { orientation: PageOrientation.LANDSCAPE },
+                                margin: { top: 600, right: 600, bottom: 600, left: 600 }
+                            }
+                        },
+                        children
+                    };
+                });
+
+                const doc = new Document({ sections });
+                const blob = await Packer.toBlob(doc);
+                const safeName = jef.name.replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑ_-]+/g, '_');
+
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = `Transferencia_${safeName}.docx`;
+                a.click();
+                URL.revokeObjectURL(a.href);
+                showToast('Archivo Word (.docx) descargado correctamente.');
+            } catch (err) {
+                console.error(err);
+                showToast('No se pudo generar el archivo .docx.', 'error');
+            }
         }
 
         document.getElementById('btn-export-doc').addEventListener('click', exportJefaturaDOC);
@@ -1896,3 +2262,4 @@
     </script>
 </body>
 </html>
+```
